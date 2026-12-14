@@ -7,20 +7,26 @@ import { INTERNET_PACKAGES } from "@/data/packages";
 import { PackagesGrid } from "@/components/PackagesGrid";
 import { PageHeroBanner } from "@/components/SubpagePrimitives";
 
+const REMOVED_ON_PACKAGES_PAGE = new Set(["bronze", "bronze-upgrade", "gold"]);
+
 export const metadata: Metadata = {
   title: "Packages",
   description:
-    "Unlimited data, one flat price published openly in Uganda. Bronze to Platinum and Custom Speed.",
+    "Unlimited data, one flat price published openly in Uganda. Silver to Platinum and Custom Speed.",
 };
 
 export default function PackagesPage() {
+  const displayedPackages = INTERNET_PACKAGES.filter(
+    (pkg) => !REMOVED_ON_PACKAGES_PAGE.has(pkg.slug)
+  );
+
   return (
     <div className="flex flex-col">
       <PageHeroBanner
         kicker="INTERNET PACKAGES"
         title="Unlimited data."
         accentTitle="One flat price. Published openly."
-        subtitle="Seven published packages from Bronze (15 Mbps) to Platinum (100 Mbps Dedicated), plus Custom Speed for bespoke requirements."
+        subtitle="Published packages from Silver (25 Mbps) to Platinum (100 Mbps Dedicated), plus Custom Speed for bespoke requirements."
         image="/media/pages/packages.jpg"
         primaryCta={{ label: "Check your location first", href: "/coverage" }}
         secondaryCta={{ label: "Enterprise enquiry", href: "/contact?topic=enterprise" }}
@@ -28,7 +34,7 @@ export default function PackagesPage() {
 
       <section className="py-20 bg-surface/40">
         <div className="container-page">
-          <PackagesGrid />
+          <PackagesGrid packages={displayedPackages} />
         </div>
       </section>
 
@@ -57,7 +63,7 @@ export default function PackagesPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline">
-                {INTERNET_PACKAGES.map((pkg) => (
+                {displayedPackages.map((pkg) => (
                   <tr key={pkg.slug} className="hover:bg-card/45 transition-colors">
                     <td className="py-4 px-5 font-bold text-foreground whitespace-nowrap">
                       {pkg.name}

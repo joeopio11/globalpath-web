@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import {
   INSTALLATION_NOTE,
   INTERNET_PACKAGES,
+  InternetPackage,
   PACKAGE_INCLUSIONS,
 } from "@/data/packages";
 
@@ -19,11 +20,20 @@ function TierDot({ tier }: { tier: string }) {
   return <span className={`inline-block h-3 w-3 rounded-full shrink-0 ${cls}`} />;
 }
 
-export function PackagesGrid() {
+interface PackagesGridProps {
+  packages?: InternetPackage[];
+}
+
+export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps) {
+  const gridColsClass =
+    packages.length === 5
+      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"
+      : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5";
+
   return (
     <div className="space-y-8">
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {INTERNET_PACKAGES.map((pkg) => {
+      <div className={`grid ${gridColsClass}`}>
+        {packages.map((pkg) => {
           const isCustom = pkg.tierDot === "custom";
           const isRec = Boolean(pkg.recommended);
 
