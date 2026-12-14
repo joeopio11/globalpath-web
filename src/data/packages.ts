@@ -49,7 +49,6 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     priceLabel: "USh 280,000",
     billingPeriod: "per month",
     audience: "Growing offices",
-    recommended: true,
     ctaLabel: "Order Silver",
   },
   {
@@ -62,6 +61,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     priceLabel: "USh 300,000",
     billingPeriod: "per month",
     audience: "Offices on cloud software and calls",
+    recommended: true,
     ctaLabel: "Order Silver Upgrade",
   },
   {

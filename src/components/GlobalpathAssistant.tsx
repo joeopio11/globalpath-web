@@ -61,7 +61,7 @@ function buildReply(input: string): Omit<ChatMessage, "id" | "role"> {
 
   if (q.includes("20 mbps") || q.includes("price") || q.includes("package") || q.includes("much")) {
     return {
-      text: "Bronze (15 Mbps) is USh 180,000/month, Bronze Upgrade (20 Mbps) is USh 230,000/month, Silver (25 Mbps, Recommended) is USh 280,000/month, and Platinum (100 Mbps Dedicated) is USh 750,000/month — all unlimited.",
+      text: "Silver (25 Mbps) is USh 280,000/month, Silver Upgrade (30 Mbps, Recommended) is USh 300,000/month, Gold Upgrade (50 Mbps) is USh 400,000/month, and Platinum (100 Mbps Dedicated) is USh 750,000/month — all unlimited.",
       actions: [
         { label: "See packages", href: "/packages" },
         { label: "Book a free survey", href: "/contact?topic=sales" },
