@@ -94,7 +94,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     tierDot: "platinum",
     speedLabel: "100",
     unitLabel: "Mbps",
-    type: "Dedicated",
+    type: "Shared",
     priceLabel: "UGX 750,000",
     billingPeriod: "per month",
     audience: "Organisations that cannot share bandwidth",
