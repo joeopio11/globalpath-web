@@ -48,7 +48,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     type: "Shared",
     priceLabel: "UGX 280,000",
     billingPeriod: "per month",
-    audience: "Growing offices",
+    audience: "Small office supporting 5 to 7 workers",
     ctaLabel: "Order Silver",
   },
   {
@@ -60,7 +60,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     type: "Shared",
     priceLabel: "UGX 320,000",
     billingPeriod: "per month",
-    audience: "Offices on cloud software and calls",
+    audience: "Small/Medium office supporting 8 to 10 workers",
     recommended: true,
     ctaLabel: "Order Silver Upgrade",
   },
@@ -85,7 +85,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     type: "Shared",
     priceLabel: "UGX 400,000",
     billingPeriod: "per month",
-    audience: "Larger premises with guest Wi-Fi",
+    audience: "Medium office supporting 11 to 16 workers",
     ctaLabel: "Order Gold Upgrade",
   },
   {
@@ -97,7 +97,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     type: "Shared",
     priceLabel: "UGX 750,000",
     billingPeriod: "per month",
-    audience: "Organisations that cannot share bandwidth",
+    audience: "Medium/Large office supporting 25 to 35 workers",
     ctaLabel: "Order Platinum",
   },
   {

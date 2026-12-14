@@ -60,7 +60,7 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
                   {pkg.name}
                 </h3>
               </div>
-              <p className="mt-1 text-xs text-muted-foreground min-h-[32px]">
+              <p className="mt-1 text-xs leading-4 text-muted-foreground min-h-[48px]">
                 {pkg.audience}
               </p>
 
