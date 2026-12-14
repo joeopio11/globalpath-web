@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+:root {
+  --background: 206 79% 21%;
+  --surface: 206 70% 25%;
+  --elevated: 206 62% 29%;
+  --card: 206 62% 29%;
+  --card-foreground: 0 0% 100%;
+  --muted: 206 70% 25%;
+  --muted-foreground: 206 14% 70%;
+  --muted-foreground-dim: 206 12% 58%;
+  --foreground: 0 0% 100%;
+  --foreground-muted: 206 12% 96%;
+  --cyan: 183 89% 60%;
+  --primary: 183 89% 60%;
+  --primary-foreground: 206 79% 12%;
+  --ring: 183 89% 60%;
+  --border: 0 0% 100%;
+  --border-opacity: 0.16;
+  --input-opacity: 0.28;
+  --hairline: 0 0% 100%;
+  --hairline-opacity: 0.08;
+  --hairline-strong: 0.16;
+  --success: 152 55% 50%;
+  --danger: 6 78% 72%;
+  --radius: 14px;
+  --radius-lg: 24px;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-surface: hsl(var(--surface));
+  --color-elevated: hsl(var(--elevated));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-muted-foreground-dim: hsl(var(--muted-foreground-dim));
+  --color-foreground: hsl(var(--foreground));
+  --color-foreground-muted: hsl(var(--foreground-muted));
+  --color-cyan: hsl(var(--cyan));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-ring: hsl(var(--ring));
+  --color-success: hsl(var(--success));
+  --color-danger: hsl(var(--danger));
+  --color-border: hsl(var(--border) / var(--border-opacity));
+  --color-hairline: hsl(var(--hairline));
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+  color-scheme: dark;
+  background-color: hsl(var(--background));
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "ss01";
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  border-color: hsl(var(--hairline) / var(--hairline-opacity));
+}
+
+::selection {
+  background: hsl(var(--cyan) / 0.32);
+  color: hsl(var(--foreground));
+}
+
+:focus-visible {
+  outline: 1px solid hsl(var(--cyan));
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  text-wrap: balance;
+  font-weight: 700;
+}
+
+.font-display {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+.container-page {
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  max-width: 1400px;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+@media (min-width: 640px) {
+  .container-page {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .container-page {
+    padding-left: 3rem;
+    padding-right: 3rem;
+  }
+}
+
+.label {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: hsl(var(--muted-foreground));
+}
+
+.hairline {
+  border: 1px solid hsl(var(--hairline) / var(--hairline-opacity));
+  border-radius: var(--radius);
+}
+
+.border-hairline {
+  border-color: hsl(var(--hairline) / 0.08);
+}
+
+.border-hairline-strong {
+  border-color: hsl(var(--hairline) / 0.16);
+}
+
+.border-hairline-bright {
+  border-color: hsl(var(--hairline) / 0.28);
+}
+
+.seam {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    hsl(var(--hairline) / 0.14) 12%,
+    hsl(var(--hairline) / 0.14) 88%,
+    transparent
+  );
+}
+
+.link-underline {
+  text-underline-offset: 3px;
+  text-decoration-line: underline;
+  text-decoration-color: hsl(var(--hairline) / 0.3);
+  transition: text-decoration-color 0.2s ease-out, color 0.2s ease-out;
+}
+
+.link-underline:hover {
+  color: hsl(var(--cyan));
+  text-decoration-color: currentColor;
+}
+
+.section-navy {
+  background-color: hsl(var(--elevated));
+}
+
+.shadow-elevated {
+  box-shadow: 0 8px 24px -8px hsl(var(--background) / 0.55);
+}
+
+.shadow-lifted {
+  box-shadow: 0 18px 40px -12px hsl(206 79% 8% / 0.6);
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
