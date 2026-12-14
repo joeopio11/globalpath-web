@@ -30,6 +30,7 @@ export function PageHeroBanner({
   kicker,
   title,
   accentTitle,
+  afterAccentTitle,
   subtitle,
   image,
   primaryCta,
@@ -39,6 +40,7 @@ export function PageHeroBanner({
   kicker: string;
   title: string;
   accentTitle?: string;
+  afterAccentTitle?: string;
   subtitle: string;
   image?: string;
   primaryCta?: { label: string; href: string };
@@ -76,6 +78,12 @@ export function PageHeroBanner({
           {title}{" "}
           {accentTitle && (
             <span className="text-primary">{accentTitle}</span>
+          )}
+          {afterAccentTitle && (
+            <>
+              {" "}
+              <span className="text-white">{afterAccentTitle}</span>
+            </>
           )}
         </h1>
         <p className="mt-5 text-base sm:text-lg text-muted-foreground leading-relaxed max-w-2xl">

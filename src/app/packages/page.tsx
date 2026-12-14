@@ -25,7 +25,8 @@ export default function PackagesPage() {
       <PageHeroBanner
         kicker="INTERNET PACKAGES"
         title="Unlimited data."
-        accentTitle="One flat price. Published openly."
+        accentTitle="One flat price."
+        afterAccentTitle="Built for businesses."
         subtitle="Published packages from Silver (25 Mbps) to Platinum (100 Mbps Dedicated), plus Custom Speed for bespoke requirements."
         image="/media/pages/packages.jpg"
         primaryCta={{ label: "Check your location first", href: "/coverage" }}
