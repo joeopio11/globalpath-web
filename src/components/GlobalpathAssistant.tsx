@@ -61,7 +61,7 @@ function buildReply(input: string): Omit<ChatMessage, "id" | "role"> {
 
   if (q.includes("20 mbps") || q.includes("price") || q.includes("package") || q.includes("much")) {
     return {
-      text: "Silver (25 Mbps) is UGX 280,000/month, Silver Upgrade (30 Mbps, Recommended) is UGX 300,000/month, Gold Upgrade (50 Mbps) is UGX 400,000/month, and Platinum (100 Mbps Dedicated) is UGX 750,000/month — all unlimited.",
+      text: "Silver (25 Mbps) is UGX 280,000/month, Silver Upgrade (30 Mbps, Recommended) is UGX 320,000/month, Gold Upgrade (50 Mbps) is UGX 400,000/month, and Platinum (100 Mbps Dedicated) is UGX 750,000/month — all unlimited.",
       actions: [
         { label: "See packages", href: "/packages" },
         { label: "Book a free survey", href: "/contact?topic=sales" },

@@ -58,7 +58,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     speedLabel: "30",
     unitLabel: "Mbps",
     type: "Shared",
-    priceLabel: "UGX 300,000",
+    priceLabel: "UGX 320,000",
     billingPeriod: "per month",
     audience: "Offices on cloud software and calls",
     recommended: true,
