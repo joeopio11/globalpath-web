@@ -64,23 +64,34 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
                 {pkg.audience}
               </p>
 
-              <div className="mt-5 flex items-baseline gap-1.5">
-                <span
-                  className={`font-display text-4xl sm:text-[42px] font-bold tracking-tight leading-none ${
-                    isCustom ? "text-primary" : "text-foreground"
-                  }`}
-                >
-                  {pkg.speedLabel}
-                </span>
-                <span className="text-sm text-muted-foreground">
-                  {pkg.unitLabel}
-                </span>
+              <div className="mt-5">
+                {pkg.unitLabel === "Mbps" ? (
+                  <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+                    UP TO
+                  </div>
+                ) : (
+                  <div className="mb-1 h-[15px]" aria-hidden="true" />
+                )}
+                <div className="flex items-baseline gap-1.5">
+                  <span
+                    className={`font-display text-4xl sm:text-[42px] font-bold tracking-tight leading-none ${
+                      isCustom ? "text-primary" : "text-foreground"
+                    }`}
+                  >
+                    {pkg.speedLabel}
+                  </span>
+                  <span className="text-sm text-muted-foreground">
+                    {pkg.unitLabel}
+                  </span>
+                </div>
               </div>
 
-              <div className="mt-3">
-                <span className="inline-block rounded-full border border-hairline-strong px-3 py-0.5 text-[11px] text-muted-foreground">
-                  {pkg.type}
-                </span>
+              <div className="mt-3 min-h-[26px]">
+                {pkg.type !== "Shared" && (
+                  <span className="inline-block rounded-full border border-hairline-strong px-3 py-0.5 text-[11px] text-muted-foreground">
+                    {pkg.type}
+                  </span>
+                )}
               </div>
 
               <div className="my-5 h-px bg-hairline/10" />
