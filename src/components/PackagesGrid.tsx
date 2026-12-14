@@ -87,7 +87,7 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
               </div>
 
               <div className="mt-3 min-h-[26px]">
-                {pkg.type !== "Shared" && (
+                {isCustom && (
                   <span className="inline-block rounded-full border border-hairline-strong px-3 py-0.5 text-[11px] text-muted-foreground">
                     {pkg.type}
                   </span>
