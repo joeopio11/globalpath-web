@@ -8,7 +8,7 @@ import { PageHeroBanner } from "@/components/SubpagePrimitives";
 export const metadata: Metadata = {
   title: "Home internet",
   description:
-    "For homes and home offices. The same network, priced for a household from USh 180,000/month.",
+    "For homes and home offices. The same network, priced for a household from UGX 180,000/month.",
 };
 
 export default function HomeInternetPage() {
@@ -26,7 +26,7 @@ export default function HomeInternetPage() {
         image="/media/pages/home-internet.jpg"
         primaryCta={{ label: "Check coverage", href: "/coverage" }}
         secondaryCta={{
-          label: "Order Bronze (USh 180,000/mo)",
+          label: "Order Bronze (UGX 180,000/mo)",
           href: "/contact?topic=sales&package=bronze",
         }}
       />
@@ -42,7 +42,7 @@ export default function HomeInternetPage() {
               {[
                 "Unlimited monthly data (no bundles or allowance)",
                 "One flat monthly price",
-                "Installation from USh 150,000 (includes survey & setup)",
+                "Installation from UGX 150,000 (includes survey & setup)",
                 "Router supplied and configured",
                 "24/7 support from a Ugandan team",
               ].map((item) => (

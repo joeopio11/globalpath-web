@@ -61,7 +61,7 @@ function buildReply(input: string): Omit<ChatMessage, "id" | "role"> {
 
   if (q.includes("20 mbps") || q.includes("price") || q.includes("package") || q.includes("much")) {
     return {
-      text: "Silver (25 Mbps) is USh 280,000/month, Silver Upgrade (30 Mbps, Recommended) is USh 300,000/month, Gold Upgrade (50 Mbps) is USh 400,000/month, and Platinum (100 Mbps Dedicated) is USh 750,000/month — all unlimited.",
+      text: "Silver (25 Mbps) is UGX 280,000/month, Silver Upgrade (30 Mbps, Recommended) is UGX 300,000/month, Gold Upgrade (50 Mbps) is UGX 400,000/month, and Platinum (100 Mbps Dedicated) is UGX 750,000/month — all unlimited.",
       actions: [
         { label: "See packages", href: "/packages" },
         { label: "Book a free survey", href: "/contact?topic=sales" },
@@ -71,7 +71,7 @@ function buildReply(input: string): Omit<ChatMessage, "id" | "role"> {
 
   if (q.includes("install") || q.includes("cost") || q.includes("survey")) {
     return {
-      text: "The site survey is free before any commitment. One-off installation is USh 150,000 for a medium organisation or USh 250,000 for a large organisation, covering survey, cabling, router setup and handover.",
+      text: "The site survey is free before any commitment. One-off installation is UGX 150,000 for a medium organisation or UGX 250,000 for a large organisation, covering survey, cabling, router setup and handover.",
       actions: [
         { label: "See packages", href: "/packages" },
         { label: "Book a free survey", href: "/contact?topic=sales" },
@@ -100,7 +100,7 @@ function buildReply(input: string): Omit<ChatMessage, "id" | "role"> {
   }
 
   return {
-    text: `We cover 11 branches across Uganda (${ACTIVE_BRANCHES.map((b) => b.name).join(", ")}) with unlimited flat-priced packages from USh 180,000/month. Reach our team 24/7 on ${SITE.offices.lira.phone}.`,
+    text: `We cover 11 branches across Uganda (${ACTIVE_BRANCHES.map((b) => b.name).join(", ")}) with unlimited flat-priced packages from UGX 180,000/month. Reach our team 24/7 on ${SITE.offices.lira.phone}.`,
     actions: [
       { label: "Check coverage", href: "/coverage" },
       { label: "Talk to our team", href: "/contact" },

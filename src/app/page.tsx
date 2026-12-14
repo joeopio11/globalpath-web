@@ -70,7 +70,7 @@ export default function HomePage() {
               <span className="text-foreground-muted">
                 Packages from{" "}
                 <strong className="text-primary font-semibold">
-                  USh 180,000
+                  UGX 180,000
                 </strong>{" "}
                 a month
               </span>

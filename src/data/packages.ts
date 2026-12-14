@@ -22,7 +22,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     speedLabel: "15",
     unitLabel: "Mbps",
     type: "Shared",
-    priceLabel: "USh 180,000",
+    priceLabel: "UGX 180,000",
     billingPeriod: "per month",
     audience: "Homes, shops and small offices",
     ctaLabel: "Order Bronze",
@@ -34,7 +34,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     speedLabel: "20",
     unitLabel: "Mbps",
     type: "Shared",
-    priceLabel: "USh 230,000",
+    priceLabel: "UGX 230,000",
     billingPeriod: "per month",
     audience: "Small offices and busy households",
     ctaLabel: "Order Bronze Upgrade",
@@ -46,7 +46,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     speedLabel: "25",
     unitLabel: "Mbps",
     type: "Shared",
-    priceLabel: "USh 280,000",
+    priceLabel: "UGX 280,000",
     billingPeriod: "per month",
     audience: "Growing offices",
     ctaLabel: "Order Silver",
@@ -58,7 +58,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     speedLabel: "30",
     unitLabel: "Mbps",
     type: "Shared",
-    priceLabel: "USh 300,000",
+    priceLabel: "UGX 300,000",
     billingPeriod: "per month",
     audience: "Offices on cloud software and calls",
     recommended: true,
@@ -71,7 +71,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     speedLabel: "40",
     unitLabel: "Mbps",
     type: "Shared",
-    priceLabel: "USh 350,000",
+    priceLabel: "UGX 350,000",
     billingPeriod: "per month",
     audience: "Schools, clinics and hotels",
     ctaLabel: "Order Gold",
@@ -83,7 +83,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     speedLabel: "50",
     unitLabel: "Mbps",
     type: "Shared",
-    priceLabel: "USh 400,000",
+    priceLabel: "UGX 400,000",
     billingPeriod: "per month",
     audience: "Larger premises with guest Wi-Fi",
     ctaLabel: "Order Gold Upgrade",
@@ -95,7 +95,7 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
     speedLabel: "100",
     unitLabel: "Mbps",
     type: "Dedicated",
-    priceLabel: "USh 750,000",
+    priceLabel: "UGX 750,000",
     billingPeriod: "per month",
     audience: "Organisations that cannot share bandwidth",
     ctaLabel: "Order Platinum",
@@ -122,4 +122,4 @@ export const PACKAGE_INCLUSIONS = [
 ];
 
 export const INSTALLATION_NOTE =
-  "One-off installation: USh 150,000 for a medium organisation, USh 250,000 for a large organisation. Includes survey, cabling, router and handover.";
+  "One-off installation: UGX 150,000 for a medium organisation, UGX 250,000 for a large organisation. Includes survey, cabling, router and handover.";

@@ -95,7 +95,7 @@ export const LEGAL_DOCUMENTS: LegalDocument[] = [
       {
         code: "03",
         heading: "Installation fees & handover",
-        body: "Standard one-off installation is USh 150,000 for medium organisations and USh 250,000 for large organisations, covering survey, cabling, supplied router configuration, testing and handover.",
+        body: "Standard one-off installation is UGX 150,000 for medium organisations and UGX 250,000 for large organisations, covering survey, cabling, supplied router configuration, testing and handover.",
       },
       {
         code: "04",

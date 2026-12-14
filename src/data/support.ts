@@ -48,7 +48,7 @@ export const FAQS: FaqItem[] = [
     featuredOnHome: true,
     question: "How much is installation, and what does it include?",
     answer:
-      "One-off installation is USh 150,000 for a medium organisation and USh 250,000 for a large organisation. It includes the free site survey, cabling, supplied router configuration, live testing and a walkthrough with your team.",
+      "One-off installation is UGX 150,000 for a medium organisation and UGX 250,000 for a large organisation. It includes the free site survey, cabling, supplied router configuration, live testing and a walkthrough with your team.",
   },
   {
     id: "cover-my-town",
@@ -140,6 +140,6 @@ export const FAQS: FaqItem[] = [
     category: "Solutions",
     question: "Do you offer internet for homes and home offices?",
     answer:
-      "Yes. Households and home offices run on the same reliable network, starting with Bronze (15 Mbps, USh 180,000/month) and installation from USh 150,000.",
+      "Yes. Households and home offices run on the same reliable network, starting with Bronze (15 Mbps, UGX 180,000/month) and installation from UGX 150,000.",
   },
 ];
