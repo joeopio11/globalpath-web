@@ -6,12 +6,11 @@ import { ACTIVE_BRANCHES, UPCOMING_DISTRICTS_BY_REGION } from "@/data/coverage";
 import { SITE } from "@/data/site";
 import { CoverageCombobox } from "@/components/CoverageCombobox";
 import { UgandaSvgMap } from "@/components/UgandaSvgMap";
-import { DistrictExpansionAccordion } from "@/components/DistrictExpansionAccordion";
 
 export const metadata: Metadata = {
   title: "Coverage",
   description:
-    "Check Globalpath Telecom internet availability across 11 Ugandan branches and 125 upcoming districts.",
+    "Service is available today from 11 branches across eastern and northern Uganda, from Jinja to Arua, and more districts are coming soon.",
 };
 
 async function MapWithQuery({
@@ -21,7 +20,11 @@ async function MapWithQuery({
 }) {
   const params = await searchParamsPromise;
   const valid = ACTIVE_BRANCHES.some((b) => b.slug === params.branch);
-  return <UgandaSvgMap initialBranchSlug={valid ? params.branch : "lira"} />;
+  return (
+    <UgandaSvgMap
+      initialBranchSlug={valid ? params.branch : undefined}
+    />
+  );
 }
 
 export default function CoveragePage({
@@ -36,21 +39,26 @@ export default function CoveragePage({
 
   return (
     <div className="flex flex-col">
-      <section className="border-b border-hairline pt-36 pb-16 sm:pt-44">
-        <div className="container-page space-y-8">
+      <section className="border-b border-hairline pt-36 pb-14 sm:pt-44">
+        <div className="container-page space-y-6">
+          <div className="label text-muted-foreground">
+            <Link href="/" className="hover:text-primary transition-colors">
+              HOME
+            </Link>{" "}
+            / COVERAGE
+          </div>
+
           <div className="max-w-3xl space-y-4">
             <div className="label text-primary">COVERAGE</div>
             <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-bold text-foreground leading-[1.03]">
-              Find out in seconds{" "}
-              <span className="text-primary">whether we can reach you.</span>
+              Find out in seconds whether we can reach you.
             </h1>
             <p className="text-base text-muted-foreground leading-relaxed">
-              Service is active in 11 branch locations across Eastern and
-              Northern Uganda, with another {totalUpcoming} districts coming soon.
+              Service is available today from 11 branches across eastern and
+              northern Uganda, from Jinja to Arua, and more districts are coming
+              soon. Search your town below.
             </p>
           </div>
-
-          <CoverageCombobox />
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
             {[
@@ -75,8 +83,10 @@ export default function CoveragePage({
         </div>
       </section>
 
-      <section className="py-16 sm:py-20">
-        <div className="container-page">
+      <section className="py-14 sm:py-20">
+        <div className="container-page flex flex-col gap-10">
+          <CoverageCombobox />
+
           <Suspense
             fallback={
               <div className="h-[520px] rounded-3xl border border-hairline bg-card/30 animate-pulse" />
@@ -89,32 +99,28 @@ export default function CoveragePage({
 
       <div className="seam" />
 
-      <section className="py-16 sm:py-20 bg-surface/40">
-        <div className="container-page space-y-10">
-          <DistrictExpansionAccordion />
-
-          <div className="flex flex-wrap items-center justify-center gap-3">
-            <Link
-              href="/contact?topic=sales"
-              className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/85"
-            >
-              <span>Book a free survey</span>
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/packages"
-              className="inline-flex items-center gap-2 rounded-full border border-hairline-bright px-6 py-3 text-sm font-semibold text-foreground hover:border-primary hover:text-primary"
-            >
-              <span>See packages</span>
-            </Link>
-            <a
-              href={SITE.offices.lira.telHref}
-              className="inline-flex items-center gap-2 rounded-full border border-hairline-bright px-6 py-3 text-sm font-semibold text-primary hover:border-primary"
-            >
-              <Phone className="h-4 w-4" />
-              <span>Call sales: {SITE.offices.lira.phone}</span>
-            </a>
-          </div>
+      <section className="py-16 bg-surface/40">
+        <div className="container-page flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/contact?topic=sales"
+            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/85"
+          >
+            <span>Book a free survey</span>
+            <ArrowRight className="h-4 w-4" />
+          </Link>
+          <Link
+            href="/packages"
+            className="inline-flex items-center gap-2 rounded-full border border-hairline-bright px-6 py-3 text-sm font-semibold text-foreground hover:border-primary hover:text-primary"
+          >
+            <span>See packages</span>
+          </Link>
+          <a
+            href={SITE.offices.lira.telHref}
+            className="inline-flex items-center gap-2 rounded-full border border-hairline-bright px-6 py-3 text-sm font-semibold text-primary hover:border-primary"
+          >
+            <Phone className="h-4 w-4" />
+            <span>Call sales: {SITE.offices.lira.phone}</span>
+          </a>
         </div>
       </section>
     </div>

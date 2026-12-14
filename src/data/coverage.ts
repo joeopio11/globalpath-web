@@ -2,13 +2,16 @@ export interface BranchLocation {
   slug: string;
   name: string;
   district: string;
+  listSubtitle: string;
   region: "Northern" | "Eastern";
   role: "Head office" | "Regional office" | "Branch";
-  note: string;
+  overlayNote: string;
   alsoCovers?: string[];
-  /** Exact 600x615 SVG coordinates matching globalpath-web */
-  svgX: number;
-  svgY: number;
+  /** Exact 600x615 SVG circle & label coordinates from globalpath-web */
+  pinX: number;
+  pinY: number;
+  labelX: number;
+  labelY: number;
   officeAddress?: string;
   phone?: string;
 }
@@ -18,72 +21,100 @@ export const ACTIVE_BRANCHES: BranchLocation[] = [
     slug: "jinja",
     name: "Jinja",
     district: "Jinja District",
+    listSubtitle: "Jinja District · also Njeru",
     region: "Eastern",
     role: "Branch",
-    note: "Jinja District · also Njeru.",
+    overlayNote:
+      "Service available across Jinja and Njeru. Free site survey before any commitment.",
     alsoCovers: ["Njeru"],
-    svgX: 402.41,
-    svgY: 406.56,
+    pinX: 390.41,
+    pinY: 402.56,
+    labelX: 402.41,
+    labelY: 406.56,
   },
   {
     slug: "iganga",
     name: "Iganga",
     district: "Iganga District",
+    listSubtitle: "Iganga District",
     region: "Eastern",
     role: "Branch",
-    note: "Serving businesses, clinics, microfinance branches and homes in Iganga.",
-    svgX: 428.86,
-    svgY: 388.07,
+    overlayNote:
+      "Service available in Iganga. Free site survey before any commitment.",
+    pinX: 416.86,
+    pinY: 384.07,
+    labelX: 428.86,
+    labelY: 388.07,
   },
   {
     slug: "mbale",
     name: "Mbale",
     district: "Mbale District",
+    listSubtitle: "Mbale District",
     region: "Eastern",
     role: "Branch",
-    note: "Serving commercial offices, hotels, institutions and campuses across Mbale.",
-    svgX: 499.55,
-    svgY: 340.73,
+    overlayNote:
+      "Service available in Mbale. Free site survey before any commitment.",
+    pinX: 487.55,
+    pinY: 336.73,
+    labelX: 499.55,
+    labelY: 340.73,
   },
   {
     slug: "kumi",
     name: "Kumi",
     district: "Kumi District",
+    listSubtitle: "Kumi District",
     region: "Eastern",
     role: "Branch",
-    note: "Flat-priced, unlimited internet for institutions and local enterprises.",
-    svgX: 475.64,
-    svgY: 300.23,
+    overlayNote:
+      "Service available in Kumi. Free site survey before any commitment.",
+    pinX: 463.64,
+    pinY: 296.23,
+    labelX: 475.64,
+    labelY: 300.23,
   },
   {
     slug: "soroti",
     name: "Soroti",
     district: "Soroti District",
+    listSubtitle: "Soroti District",
     region: "Eastern",
     role: "Branch",
-    note: "Serving organisations, schools and commercial offices across Teso.",
-    svgX: 443.11,
-    svgY: 277.52,
+    overlayNote:
+      "Service available in Soroti. Free site survey before any commitment.",
+    pinX: 431.11,
+    pinY: 273.52,
+    labelX: 443.11,
+    labelY: 277.52,
   },
   {
     slug: "apac",
     name: "Apac",
     district: "Apac District",
+    listSubtitle: "Apac District",
     region: "Northern",
     role: "Branch",
-    note: "Business, clinic and local institution connectivity in Apac District.",
-    svgX: 335.75,
-    svgY: 251.39,
+    overlayNote:
+      "Service available in Apac. Free site survey before any commitment.",
+    pinX: 323.75,
+    pinY: 247.39,
+    labelX: 335.75,
+    labelY: 251.39,
   },
   {
     slug: "lira",
     name: "Lira",
     district: "Lira District",
+    listSubtitle: "Head office · Lira District",
     region: "Northern",
     role: "Head office",
-    note: "Globalpath Telecom head office and 24/7 support hub.",
-    svgX: 371.98,
-    svgY: 224.01,
+    overlayNote:
+      "Globalpath head office and branch. Free site survey before any commitment.",
+    pinX: 359.98,
+    pinY: 220.01,
+    labelX: 371.98,
+    labelY: 224.01,
     officeAddress: "Kanodiko Technology Park, Juba Road, Ojwina, Lira",
     phone: "+256 393 248 554",
   },
@@ -91,21 +122,29 @@ export const ACTIVE_BRANCHES: BranchLocation[] = [
     slug: "kitgum",
     name: "Kitgum",
     district: "Kitgum District",
+    listSubtitle: "Kitgum District",
     region: "Northern",
     role: "Branch",
-    note: "Reliable wireless and dedicated connectivity across Kitgum District.",
-    svgX: 370.67,
-    svgY: 121.17,
+    overlayNote:
+      "Service available in Kitgum. Free site survey before any commitment.",
+    pinX: 358.67,
+    pinY: 117.17,
+    labelX: 370.67,
+    labelY: 121.17,
   },
   {
     slug: "gulu",
     name: "Gulu",
     district: "Gulu District",
+    listSubtitle: "Regional office · Gulu District",
     region: "Northern",
     role: "Regional office",
-    note: "Regional office serving hospitals, hotels, universities and NGOs in Acholi.",
-    svgX: 311.9,
-    svgY: 171.54,
+    overlayNote:
+      "Globalpath regional office and branch. Free site survey before any commitment.",
+    pinX: 299.9,
+    pinY: 167.54,
+    labelX: 311.9,
+    labelY: 171.54,
     officeAddress: "Airfield Road, opposite Gulu District Council Hall, Gulu",
     phone: "+256 393 247 852",
   },
@@ -113,21 +152,29 @@ export const ACTIVE_BRANCHES: BranchLocation[] = [
     slug: "adjumani",
     name: "Adjumani",
     district: "Adjumani District",
+    listSubtitle: "Adjumani District",
     region: "Northern",
     role: "Branch",
-    note: "Serving humanitarian operations, clinics and local organisations.",
-    svgX: 261.06,
-    svgY: 111.22,
+    overlayNote:
+      "Service available in Adjumani. Free site survey before any commitment.",
+    pinX: 249.06,
+    pinY: 107.22,
+    labelX: 261.06,
+    labelY: 111.22,
   },
   {
     slug: "arua",
     name: "Arua",
     district: "Arua District",
+    listSubtitle: "Arua District",
     region: "Northern",
     role: "Branch",
-    note: "Serving West Nile businesses, NGOs and multi-site institutions.",
-    svgX: 173.1,
-    svgY: 146.99,
+    overlayNote:
+      "Service available in Arua. Free site survey before any commitment.",
+    pinX: 161.1,
+    pinY: 142.99,
+    labelX: 173.1,
+    labelY: 146.99,
   },
 ];
 
@@ -289,7 +336,7 @@ export const ALL_COVERAGE_ENTRIES: CoverageLookupEntry[] = [
       region: `${branch.region} Region`,
       available: true,
       role: branch.role,
-      note: branch.note,
+      note: branch.overlayNote,
     };
     const aliases: CoverageLookupEntry[] = (branch.alsoCovers ?? []).map((alias) => ({
       slug: branch.slug,
@@ -298,7 +345,7 @@ export const ALL_COVERAGE_ENTRIES: CoverageLookupEntry[] = [
       region: `${branch.region} Region`,
       available: true,
       role: branch.role,
-      note: branch.note,
+      note: branch.overlayNote,
     }));
     return [base, ...aliases];
   }),
