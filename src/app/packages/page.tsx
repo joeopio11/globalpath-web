@@ -65,7 +65,7 @@ export default function PackagesPage() {
         kicker="INTERNET PACKAGES"
         title="Unlimited data."
         accentTitle="Quality connection."
-        afterAccentTitle="Built for businesses."
+        afterAccentTitle="For business."
         subtitle="Published packages from BRONZE (25 Mbps) to PLATINUM (100 Mbps), plus CUSTOM for bespoke requirements."
         image="/media/pages/packages.jpg"
         primaryCta={{ label: "Check your location first", href: "/coverage" }}
