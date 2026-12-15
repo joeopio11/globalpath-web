@@ -10,17 +10,17 @@ import { PageHeroBanner } from "@/components/SubpagePrimitives";
 export const metadata: Metadata = {
   title: "About",
   description:
-    "A Ugandan ISP built to a standard, not a price point. Formed and run by Ugandans from offices in Lira and Gulu.",
+    "Ugandan ambition deserves world-class infrastructure. Built to international quality standards and backed by local engineering teams in Lira, Gulu, and Jinja.",
 };
 
 export default function AboutPage() {
   return (
     <div className="flex flex-col">
       <PageHeroBanner
-        kicker="ABOUT US"
-        title="A Ugandan ISP built to a standard,"
-        accentTitle="not a price point."
-        subtitle="Globalpath Telecom exists to bring digital transformation to Ugandan businesses and civil society. We are formed and run by Ugandans, we build to international standards, and we operate from offices in Lira and Gulu."
+        kicker="WHY WE BUILT GLOBALPATH"
+        title="Ugandan ambition deserves"
+        accentTitle="world-class infrastructure."
+        subtitle="Too many businesses in Uganda are held back by narrow coverage, unstable links, and maintenance delays that bring operations to a standstill. We founded Globalpath Telecom to close that gap—building networks to the same quality standards expected in the developed world, backed by customer care and field maintenance teams who treat every minute of your uptime as critical."
         image="/media/pages/about.jpg"
         primaryCta={{ label: "Talk to our team", href: "/contact" }}
         secondaryCta={{ label: "See our project work", href: "/projects" }}
@@ -52,7 +52,7 @@ export default function AboutPage() {
               },
               {
                 title: "A customer experience team",
-                body: "People in Lira and Gulu reachable 24/7 by phone or WhatsApp who know your site directly.",
+                body: "People in Lira, Gulu, and Jinja reachable 24/7 by phone or WhatsApp who know your site directly.",
               },
             ].map((item) => (
               <div

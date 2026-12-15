@@ -4,7 +4,7 @@ import Link from "next/link";
 import {
   ArrowRight,
   ChevronRight,
-  FileText,
+  Globe,
   Headset,
   HelpCircle,
   Home,
@@ -45,17 +45,18 @@ export default function HomePage() {
 
         <div className="container-page relative z-10 py-12">
           <div className="max-w-2xl space-y-6">
-            <div className="label">BUSINESS-GRADE CONNECTIVITY</div>
+            <div className="label">WORLD-CLASS BUSINESS INTERNET</div>
 
             <h2 className="font-display text-5xl sm:text-6xl lg:text-[5rem] font-bold tracking-tight leading-[0.98] text-foreground">
-              Connecting business.
+              Global-standard internet.
               <br />
-              <span className="text-primary">Powering progress.</span>
+              <span className="text-primary">Built for Uganda.</span>
             </h2>
 
             <p className="text-base sm:text-lg text-foreground-muted/85 leading-relaxed max-w-xl">
-              Unlimited internet for organisations across Uganda. One flat price,
-              and a local team you can reach at any hour.
+              Consistent, high-quality connectivity designed to international
+              standards—backed by rapid local maintenance so Ugandan businesses
+              can compete anywhere.
             </p>
 
             <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
@@ -92,8 +93,8 @@ export default function HomePage() {
             {SITE.metrics.map((m) => (
               <div key={m.label} className="p-6 sm:p-8 space-y-4">
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/12 text-primary">
+                  {m.icon === "globe" && <Globe className="h-4 w-4" />}
                   {m.icon === "infinity" && <InfinityIcon className="h-4 w-4" />}
-                  {m.icon === "receipt" && <FileText className="h-4 w-4" />}
                   {m.icon === "headset" && <Headset className="h-4 w-4" />}
                   {m.icon === "map-pin" && <MapPin className="h-4 w-4" />}
                 </span>

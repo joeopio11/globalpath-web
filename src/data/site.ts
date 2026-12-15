@@ -1,9 +1,9 @@
 export const SITE = {
   name: "Globalpath Telecom",
   shortName: "Globalpath",
-  tagline: "Connecting business. Powering progress.",
+  tagline: "Global-standard internet. Built for Uganda.",
   description:
-    "Unlimited internet for organisations across Uganda. One flat price, and a local team you can reach at any hour.",
+    "Consistent, high-quality connectivity designed to international standards—backed by rapid local maintenance so Ugandan businesses can compete anywhere.",
   email: "info@globalpath.net",
   supportHours: "Support available 24/7 · Offices Mon–Sat",
   portalUrl: "https://globalpath.net/globalpathbilling0/subscription_portal.php",
@@ -61,28 +61,32 @@ export const SITE = {
   ],
   metrics: [
     {
-      value: "Unlimited",
-      label: "Monthly data",
-      detail: "No bundles, no allowance, no threshold where the speed drops.",
-      icon: "infinity" as const,
-    },
-    {
-      value: "Flat",
-      label: "Monthly price",
-      detail: "The figure you agree is the figure you are invoiced, every month.",
-      icon: "receipt" as const,
+      value: "Global",
+      label: "Quality standard",
+      detail:
+        "Stable, low-latency links built to match international business benchmarks—not throttled halfway through the month.",
+      icon: "globe" as const,
     },
     {
       value: "24/7",
-      label: "Local support",
-      detail: "A team in Uganda who can see your connection and have visited your site.",
+      label: "Rapid fault response",
+      detail:
+        "No endless call-centre queues. Local engineers in Lira, Gulu, and Jinja monitor your link 24/7 and respond fast on the ground.",
       icon: "headset" as const,
     },
     {
       value: "11",
-      label: "Branch locations",
-      detail: "From Jinja to Arua, with more districts coming soon.",
+      label: "Expanding coverage",
+      detail:
+        "Bringing enterprise-grade connectivity to 11 active branches and growing business corridors across Uganda.",
       icon: "map-pin" as const,
+    },
+    {
+      value: "Unlimited",
+      label: "Predictable pricing",
+      detail:
+        "True unlimited business data at a flat monthly rate in UGX, verified with a free engineering site survey before you commit.",
+      icon: "infinity" as const,
     },
   ],
   deliverySteps: [
