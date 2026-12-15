@@ -134,19 +134,23 @@ export const SITE = {
   clients: [
     {
       name: "Arua Regional Referral Hospital",
-      kind: "hospital" as const,
+      image: "/clients/arua-rrh.jpg",
+      imagePosition: "object-[center_32%]",
     },
     {
       name: "Lira Regional Referral Hospital",
-      kind: "hospital" as const,
+      image: "/clients/lira-rrh.jpg",
+      imagePosition: "object-center",
     },
     {
       name: "Ophthalmic Clinical Officers' Training School (OCOTS) Jinja",
-      kind: "school" as const,
+      image: "/clients/ocots-jinja.png",
+      imagePosition: "object-top",
     },
     {
       name: "St. Joseph’s Hospital Kitgum",
-      kind: "hospital" as const,
+      image: "/clients/st-josephs-kitgum.jpg",
+      imagePosition: "object-center",
     },
   ],
 } as const;

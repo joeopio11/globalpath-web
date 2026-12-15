@@ -1,25 +1,30 @@
 import React from "react";
-import { GraduationCap, Hospital } from "lucide-react";
+import Image from "next/image";
 import { SITE } from "@/data/site";
 
 export function ClientLogoWall() {
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-5xl mx-auto">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 max-w-6xl mx-auto">
       {SITE.clients.map((client) => (
         <div
           key={client.name}
-          className="flex flex-col items-center justify-center text-center rounded-2xl border border-hairline-strong bg-card/40 p-5 sm:p-6 gap-3 min-h-[144px] hover:border-primary/50 transition-colors"
+          className="group flex flex-col rounded-2xl overflow-hidden border border-hairline-strong bg-card/40 hover:border-primary/50 transition-colors"
         >
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-primary/12 text-primary shrink-0">
-            {client.kind === "school" ? (
-              <GraduationCap className="h-5 w-5" />
-            ) : (
-              <Hospital className="h-5 w-5" />
-            )}
-          </span>
-          <span className="text-sm font-semibold leading-snug text-foreground">
-            {client.name}
-          </span>
+          <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-background/40">
+            <Image
+              src={client.image}
+              alt={client.name}
+              fill
+              className={`object-cover ${client.imagePosition} transition-transform duration-500 group-hover:scale-105`}
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-background/65 via-transparent to-transparent" />
+          </div>
+          <div className="p-4 flex-1 flex items-center justify-center text-center">
+            <span className="text-sm font-semibold leading-snug text-foreground">
+              {client.name}
+            </span>
+          </div>
         </div>
       ))}
     </div>
