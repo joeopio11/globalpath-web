@@ -40,7 +40,7 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
           return (
             <div
               key={pkg.slug}
-              className={`relative flex flex-col rounded-2xl border p-5 transition-colors duration-200 ease-out sm:rounded-3xl sm:p-6 ${
+              className={`relative flex flex-col items-center text-center rounded-2xl border p-5 transition-colors duration-200 ease-out sm:rounded-3xl sm:p-6 ${
                 isCustom
                   ? "border-dashed border-hairline-bright bg-card/25"
                   : isRec
@@ -49,12 +49,12 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
               }`}
             >
               {isRec && (
-                <span className="absolute -top-3 left-6 rounded-full bg-primary px-3 py-0.5 text-[11px] font-semibold text-primary-foreground">
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-0.5 text-[11px] font-semibold text-primary-foreground whitespace-nowrap">
                   Recommended
                 </span>
               )}
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-center gap-2">
                 <TierDot tier={pkg.tierDot} />
                 <h3 className="text-base sm:text-lg font-bold text-foreground">
                   {pkg.name}
@@ -64,7 +64,7 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
                 {pkg.audience}
               </p>
 
-              <div className="mt-5">
+              <div className="mt-5 w-full">
                 {pkg.unitLabel === "Mbps" ? (
                   <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
                     UP TO
@@ -72,7 +72,7 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
                 ) : (
                   <div className="mb-1 h-[15px]" aria-hidden="true" />
                 )}
-                <div className="flex items-baseline gap-1.5">
+                <div className="flex items-baseline justify-center gap-1.5">
                   <span
                     className={`font-display text-4xl sm:text-[42px] font-bold tracking-tight leading-none ${
                       isCustom ? "text-primary" : "text-foreground"
@@ -86,7 +86,7 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
                 </div>
               </div>
 
-              <div className="mt-3 min-h-[26px]">
+              <div className="mt-3 min-h-[26px] flex justify-center">
                 {isCustom && (
                   <span className="inline-block rounded-full border border-hairline-strong px-3 py-0.5 text-[11px] text-muted-foreground">
                     {pkg.type}
@@ -94,9 +94,9 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
                 )}
               </div>
 
-              <div className="my-5 h-px bg-hairline/10" />
+              <div className="my-5 h-px w-full bg-hairline/10" />
 
-              <div>
+              <div className="w-full">
                 <div className="text-xl sm:text-[22px] font-bold text-primary">
                   {pkg.priceLabel}
                 </div>
@@ -105,7 +105,7 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
                 </div>
               </div>
 
-              <div className="mt-auto pt-6">
+              <div className="mt-auto w-full pt-6">
                 <Link
                   href={
                     isCustom
