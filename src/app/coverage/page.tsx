@@ -2,10 +2,10 @@ import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Phone } from "lucide-react";
-import { ACTIVE_BRANCHES, UPCOMING_DISTRICTS_BY_REGION } from "@/data/coverage";
+import { UPCOMING_DISTRICTS_BY_REGION } from "@/data/coverage";
 import { SITE } from "@/data/site";
 import { CoverageCombobox } from "@/components/CoverageCombobox";
-import { UgandaSvgMap } from "@/components/UgandaSvgMap";
+import { CoverageMapClient } from "@/components/CoverageMapClient";
 
 export const metadata: Metadata = {
   title: "Coverage",
@@ -13,25 +13,7 @@ export const metadata: Metadata = {
     "Service is available today from 11 branches across eastern and northern Uganda, from Jinja to Arua, and more districts are coming soon.",
 };
 
-async function MapWithQuery({
-  searchParamsPromise,
-}: {
-  searchParamsPromise: Promise<{ branch?: string }>;
-}) {
-  const params = await searchParamsPromise;
-  const valid = ACTIVE_BRANCHES.some((b) => b.slug === params.branch);
-  return (
-    <UgandaSvgMap
-      initialBranchSlug={valid ? params.branch : undefined}
-    />
-  );
-}
-
-export default function CoveragePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ branch?: string }>;
-}) {
+export default function CoveragePage() {
   const totalUpcoming = Object.values(UPCOMING_DISTRICTS_BY_REGION).reduce(
     (sum, list) => sum + list.length,
     0
@@ -92,7 +74,7 @@ export default function CoveragePage({
               <div className="h-[520px] rounded-3xl border border-hairline bg-card/30 animate-pulse" />
             }
           >
-            <MapWithQuery searchParamsPromise={searchParams} />
+            <CoverageMapClient />
           </Suspense>
         </div>
       </section>
