@@ -64,15 +64,16 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
                 {pkg.audience}
               </p>
 
-              <div className="mt-5 w-full">
-                {pkg.unitLabel === "Mbps" ? (
-                  <div className="mb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
-                    UP TO
-                  </div>
-                ) : (
-                  <div className="mb-1 h-[15px]" aria-hidden="true" />
-                )}
-                <div className="flex items-baseline justify-center gap-1.5">
+              <div className="mt-5 flex justify-center w-full">
+                <div className="inline-grid grid-cols-[auto_auto] items-baseline justify-items-center gap-x-1.5 gap-y-0.5">
+                  {pkg.unitLabel === "Mbps" ? (
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground leading-none">
+                      UP TO
+                    </span>
+                  ) : (
+                    <span className="h-[10px]" aria-hidden="true" />
+                  )}
+                  <span aria-hidden="true" />
                   <span
                     className={`font-display text-4xl sm:text-[42px] font-bold tracking-tight leading-none ${
                       isCustom ? "text-primary" : "text-foreground"
@@ -80,7 +81,7 @@ export function PackagesGrid({ packages = INTERNET_PACKAGES }: PackagesGridProps
                   >
                     {pkg.speedLabel}
                   </span>
-                  <span className="text-sm text-muted-foreground">
+                  <span className="text-sm text-muted-foreground justify-self-start">
                     {pkg.unitLabel}
                   </span>
                 </div>
