@@ -70,6 +70,14 @@ export default function ContactPage() {
               </div>
             </div>
 
+            <div className="rounded-3xl border border-hairline-strong bg-card/40 p-6 space-y-2.5">
+              <div className="label text-primary">JINJA OFFICE</div>
+              <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                <MapPin className="h-4 w-4 text-primary shrink-0 mt-1" />
+                <span>{SITE.offices.jinja.address}</span>
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <a
                 href={getWhatsAppUrl(

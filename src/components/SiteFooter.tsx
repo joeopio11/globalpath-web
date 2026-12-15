@@ -260,7 +260,7 @@ export function SiteFooter() {
         </div>
 
         {/* Contact, Offices & Payments Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 py-12 border-b border-hairline">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 py-12 border-b border-hairline">
           <div className="space-y-3">
             <h4 className="label text-primary">CONTACT US</h4>
             <div className="space-y-2.5 text-sm">
@@ -316,6 +316,16 @@ export function SiteFooter() {
                 <Phone className="h-4 w-4 text-primary shrink-0" />
                 <span className="link-underline">{SITE.offices.gulu.phone}</span>
               </a>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <h4 className="label text-primary">JINJA OFFICE</h4>
+            <div className="space-y-2.5 text-sm">
+              <div className="flex items-start gap-2 text-muted-foreground">
+                <MapPin className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <span>{SITE.offices.jinja.shortAddress}</span>
+              </div>
             </div>
           </div>
 

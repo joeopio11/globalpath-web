@@ -31,6 +31,7 @@ export const ACTIVE_BRANCHES: BranchLocation[] = [
     pinY: 402.56,
     labelX: 402.41,
     labelY: 406.56,
+    officeAddress: "Igar Plaza, Main Street, Jinja City",
   },
   {
     slug: "iganga",
@@ -115,7 +116,7 @@ export const ACTIVE_BRANCHES: BranchLocation[] = [
     pinY: 220.01,
     labelX: 371.98,
     labelY: 224.01,
-    officeAddress: "Kanodiko Technology Park, Juba Road, Ojwina, Lira",
+    officeAddress: "Juba Road, Lira City West",
     phone: "+256 393 248 554",
   },
   {
@@ -145,7 +146,7 @@ export const ACTIVE_BRANCHES: BranchLocation[] = [
     pinY: 167.54,
     labelX: 311.9,
     labelY: 171.54,
-    officeAddress: "Airfield Road, opposite Gulu District Council Hall, Gulu",
+    officeAddress: "Housing Finance Building, 3rd Floor, Acholi Road, Gulu City",
     phone: "+256 393 247 852",
   },
   {

@@ -140,7 +140,7 @@ export default function AboutPage() {
             <div>
               <div className="label text-primary">WHERE WE ARE</div>
               <h2 className="font-display text-3xl font-bold text-foreground mt-1">
-                Offices in Lira and Gulu
+                Offices in Lira, Gulu and Jinja
               </h2>
             </div>
             <Link
@@ -152,31 +152,35 @@ export default function AboutPage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {[SITE.offices.lira, SITE.offices.gulu].map((office) => (
-              <div
-                key={office.city}
-                className="rounded-3xl border border-hairline-strong bg-card/45 p-7 space-y-3"
-              >
-                <div className="label text-primary">{office.label}</div>
-                <h3 className="text-2xl font-bold text-foreground">
-                  {office.city}
-                </h3>
-                <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <MapPin className="h-4 w-4 text-primary shrink-0 mt-1" />
-                  <span>{office.address}</span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[SITE.offices.lira, SITE.offices.gulu, SITE.offices.jinja].map(
+              (office) => (
+                <div
+                  key={office.city}
+                  className="rounded-3xl border border-hairline-strong bg-card/45 p-7 space-y-3"
+                >
+                  <div className="label text-primary">{office.label}</div>
+                  <h3 className="text-2xl font-bold text-foreground">
+                    {office.city}
+                  </h3>
+                  <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <MapPin className="h-4 w-4 text-primary shrink-0 mt-1" />
+                    <span>{office.address}</span>
+                  </div>
+                  {"phone" in office && office.phone && (
+                    <div className="flex items-center gap-2 text-sm">
+                      <Phone className="h-4 w-4 text-primary shrink-0" />
+                      <a
+                        href={office.telHref}
+                        className="font-mono text-primary hover:underline"
+                      >
+                        {office.phone}
+                      </a>
+                    </div>
+                  )}
                 </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Phone className="h-4 w-4 text-primary shrink-0" />
-                  <a
-                    href={office.telHref}
-                    className="font-mono text-primary hover:underline"
-                  >
-                    {office.phone}
-                  </a>
-                </div>
-              </div>
-            ))}
+              )
+            )}
           </div>
 
           <div className="rounded-3xl border border-hairline-strong bg-card/35 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center">
