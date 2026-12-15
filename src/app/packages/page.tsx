@@ -3,22 +3,61 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
-import { INTERNET_PACKAGES } from "@/data/packages";
+import { INTERNET_PACKAGES, type InternetPackage } from "@/data/packages";
 import { PackagesGrid } from "@/components/PackagesGrid";
 import { PageHeroBanner } from "@/components/SubpagePrimitives";
 
 const REMOVED_ON_PACKAGES_PAGE = new Set(["bronze", "bronze-upgrade", "gold"]);
 
+const PACKAGES_PAGE_LABELS: Record<
+  string,
+  Pick<InternetPackage, "slug" | "name" | "tierDot" | "ctaLabel">
+> = {
+  silver: {
+    slug: "bronze",
+    name: "BRONZE",
+    tierDot: "bronze",
+    ctaLabel: "Order Bronze",
+  },
+  "silver-upgrade": {
+    slug: "silver",
+    name: "SILVER",
+    tierDot: "silver",
+    ctaLabel: "Order Silver",
+  },
+  "gold-upgrade": {
+    slug: "gold",
+    name: "GOLD",
+    tierDot: "gold",
+    ctaLabel: "Order Gold",
+  },
+  platinum: {
+    slug: "platinum",
+    name: "PLATINUM",
+    tierDot: "platinum",
+    ctaLabel: "Order Platinum",
+  },
+  custom: {
+    slug: "custom",
+    name: "CUSTOM",
+    tierDot: "custom",
+    ctaLabel: "Get a quote",
+  },
+};
+
 export const metadata: Metadata = {
   title: "Packages",
   description:
-    "Unlimited data, one flat price published openly in Uganda. Silver to Platinum and Custom Speed.",
+    "Unlimited data, one flat price in Uganda. BRONZE to PLATINUM and CUSTOM packages.",
 };
 
 export default function PackagesPage() {
   const displayedPackages = INTERNET_PACKAGES.filter(
     (pkg) => !REMOVED_ON_PACKAGES_PAGE.has(pkg.slug)
-  );
+  ).map((pkg) => ({
+    ...pkg,
+    ...PACKAGES_PAGE_LABELS[pkg.slug],
+  }));
 
   return (
     <div className="flex flex-col">
@@ -27,7 +66,7 @@ export default function PackagesPage() {
         title="Unlimited data."
         accentTitle="One flat price."
         afterAccentTitle="Built for businesses."
-        subtitle="Published packages from Silver (25 Mbps) to Platinum (100 Mbps Dedicated), plus Custom Speed for bespoke requirements."
+        subtitle="Published packages from BRONZE (25 Mbps) to PLATINUM (100 Mbps), plus CUSTOM for bespoke requirements."
         image="/media/pages/packages.jpg"
         primaryCta={{ label: "Check your location first", href: "/coverage" }}
         secondaryCta={{ label: "Enterprise enquiry", href: "/contact?topic=enterprise" }}
