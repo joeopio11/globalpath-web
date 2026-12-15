@@ -132,16 +132,22 @@ export const SITE = {
     },
   ],
   clients: [
-    { name: "MTN", logo: "/clients/mtn.jpg" },
-    { name: "Stabex", logo: "/clients/stabex.jpg" },
-    { name: "Gulu Independent Hospital", logo: "/clients/gulu-independent-hospital.jpg" },
-    { name: "National Teachers' College Unyama", logo: "/clients/ntc-unyama.jpg" },
-    { name: "Acholi Inn Hotel", logo: "/clients/acholi-inn.jpg" },
-    { name: "Thrive Gulu", logo: "/clients/thrive-gulu.jpg" },
-    { name: "HAF-Uganda", logo: "/clients/haf-uganda.jpg" },
-    { name: "Radio Rupiny 95.7 FM", logo: "/clients/radio-rupiny.jpg" },
-    { name: "Digitech ICT & Media", logo: "/clients/digitech.jpg" },
-    { name: "YOLRED", logo: "/clients/yolred.jpg" },
+    {
+      name: "Arua Regional Referral Hospital",
+      kind: "hospital" as const,
+    },
+    {
+      name: "Lira Regional Referral Hospital",
+      kind: "hospital" as const,
+    },
+    {
+      name: "Ophthalmic Clinical Officers' Training School (OCOTS) Jinja",
+      kind: "school" as const,
+    },
+    {
+      name: "St. Joseph’s Hospital Kitgum",
+      kind: "hospital" as const,
+    },
   ],
 } as const;
 
