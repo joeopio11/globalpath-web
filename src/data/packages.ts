@@ -114,6 +114,114 @@ export const INTERNET_PACKAGES: InternetPackage[] = [
   },
 ];
 
+export interface WifiVoucherPackage {
+  slug: string;
+  name: string;
+  backendPackageName: string;
+  validityLabel: string;
+  backendValidity: string;
+  speedLabel: string;
+  dataCap: string;
+  deviceLimit: string;
+  priceAmount: number;
+  priceLabel: string;
+  badge?: string;
+}
+
+export const WIFI_VOUCHER_PACKAGES: WifiVoucherPackage[] = [
+  {
+    slug: "12-hours",
+    name: "12 Hours Pass",
+    backendPackageName: "12 Hours Package",
+    validityLabel: "12 Hours",
+    backendValidity: "12 Hours",
+    speedLabel: "Auto",
+    dataCap: "Unlimited",
+    deviceLimit: "1 Device",
+    priceAmount: 600,
+    priceLabel: "UGX 600",
+  },
+  {
+    slug: "24-hours",
+    name: "24 Hours Pass",
+    backendPackageName: "24 Hours Package",
+    validityLabel: "24 Hours",
+    backendValidity: "1 Day",
+    speedLabel: "Auto",
+    dataCap: "Unlimited",
+    deviceLimit: "1 Device",
+    priceAmount: 1000,
+    priceLabel: "UGX 1,000",
+    badge: "Most popular",
+  },
+  {
+    slug: "30-days",
+    name: "30 Days Pass",
+    backendPackageName: "30 Days Package",
+    validityLabel: "30 Days",
+    backendValidity: "30 Days",
+    speedLabel: "Auto",
+    dataCap: "Unlimited",
+    deviceLimit: "1 Device",
+    priceAmount: 25000,
+    priceLabel: "UGX 25,000",
+    badge: "Best value",
+  },
+];
+
+const REMOVED_ON_BUSINESS_PACKAGES = new Set([
+  "bronze",
+  "bronze-upgrade",
+  "gold",
+]);
+
+const BUSINESS_PACKAGE_LABELS: Record<
+  string,
+  Pick<InternetPackage, "slug" | "name" | "tierDot" | "ctaLabel">
+> = {
+  silver: {
+    slug: "bronze",
+    name: "BRONZE",
+    tierDot: "bronze",
+    ctaLabel: "Order Bronze",
+  },
+  "silver-upgrade": {
+    slug: "silver",
+    name: "SILVER",
+    tierDot: "silver",
+    ctaLabel: "Order Silver",
+  },
+  "gold-upgrade": {
+    slug: "gold",
+    name: "GOLD",
+    tierDot: "gold",
+    ctaLabel: "Order Gold",
+  },
+  platinum: {
+    slug: "platinum",
+    name: "PLATINUM",
+    tierDot: "platinum",
+    ctaLabel: "Order Platinum",
+  },
+  custom: {
+    slug: "custom",
+    name: "CUSTOM",
+    tierDot: "custom",
+    ctaLabel: "Get a quote",
+  },
+};
+
+export function getBusinessPackages(includeCustom = true): InternetPackage[] {
+  return INTERNET_PACKAGES.filter(
+    (pkg) =>
+      !REMOVED_ON_BUSINESS_PACKAGES.has(pkg.slug) &&
+      (includeCustom || pkg.tierDot !== "custom")
+  ).map((pkg) => ({
+    ...pkg,
+    ...BUSINESS_PACKAGE_LABELS[pkg.slug],
+  }));
+}
+
 export const PACKAGE_INCLUSIONS = [
   "Unlimited monthly data",
   "Router supplied and configured",

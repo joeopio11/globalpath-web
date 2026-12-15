@@ -3,47 +3,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
-import { INTERNET_PACKAGES, type InternetPackage } from "@/data/packages";
+import { getBusinessPackages } from "@/data/packages";
 import { PackagesGrid } from "@/components/PackagesGrid";
 import { PageHeroBanner } from "@/components/SubpagePrimitives";
-
-const REMOVED_ON_PACKAGES_PAGE = new Set(["bronze", "bronze-upgrade", "gold"]);
-
-const PACKAGES_PAGE_LABELS: Record<
-  string,
-  Pick<InternetPackage, "slug" | "name" | "tierDot" | "ctaLabel">
-> = {
-  silver: {
-    slug: "bronze",
-    name: "BRONZE",
-    tierDot: "bronze",
-    ctaLabel: "Order Bronze",
-  },
-  "silver-upgrade": {
-    slug: "silver",
-    name: "SILVER",
-    tierDot: "silver",
-    ctaLabel: "Order Silver",
-  },
-  "gold-upgrade": {
-    slug: "gold",
-    name: "GOLD",
-    tierDot: "gold",
-    ctaLabel: "Order Gold",
-  },
-  platinum: {
-    slug: "platinum",
-    name: "PLATINUM",
-    tierDot: "platinum",
-    ctaLabel: "Order Platinum",
-  },
-  custom: {
-    slug: "custom",
-    name: "CUSTOM",
-    tierDot: "custom",
-    ctaLabel: "Get a quote",
-  },
-};
 
 export const metadata: Metadata = {
   title: "Packages",
@@ -52,12 +14,7 @@ export const metadata: Metadata = {
 };
 
 export default function PackagesPage() {
-  const displayedPackages = INTERNET_PACKAGES.filter(
-    (pkg) => !REMOVED_ON_PACKAGES_PAGE.has(pkg.slug)
-  ).map((pkg) => ({
-    ...pkg,
-    ...PACKAGES_PAGE_LABELS[pkg.slug],
-  }));
+  const displayedPackages = getBusinessPackages(true);
 
   return (
     <div className="flex flex-col">
