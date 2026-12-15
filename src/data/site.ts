@@ -152,6 +152,11 @@ export const SITE = {
       image: "/clients/st-josephs-kitgum.jpg",
       imagePosition: "object-center",
     },
+    {
+      name: "Akii-Bua Olympic Stadium Lira",
+      image: "/clients/akii-bua-stadium-lira.jpg",
+      imagePosition: "object-center",
+    },
   ],
 } as const;
 
