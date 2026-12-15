@@ -144,8 +144,9 @@ export const SITE = {
     },
     {
       name: "Ophthalmic Clinical Officers' Training School (OCOTS) Jinja",
-      image: "/clients/ocots-jinja.png",
-      imagePosition: "object-top",
+      image: "/clients/ocots-jinja-logo.png",
+      imagePosition: "object-center",
+      isLogo: true,
     },
     {
       name: "St. Joseph’s Hospital Kitgum",
