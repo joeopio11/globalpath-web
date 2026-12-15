@@ -64,7 +64,7 @@ export default function PackagesPage() {
       <PageHeroBanner
         kicker="INTERNET PACKAGES"
         title="Unlimited data."
-        accentTitle="One flat price."
+        accentTitle="Quality connection."
         afterAccentTitle="Built for businesses."
         subtitle="Published packages from BRONZE (25 Mbps) to PLATINUM (100 Mbps), plus CUSTOM for bespoke requirements."
         image="/media/pages/packages.jpg"
