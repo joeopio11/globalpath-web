@@ -17,8 +17,7 @@ import {
 import { SITE } from "@/data/site";
 
 const NAV_LINKS = [
-  { label: "What we do", href: "/solutions" },
-  { label: "Packages", href: "/packages" },
+  { label: "Packages", href: "/" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
 ];
@@ -123,7 +122,13 @@ export function SiteHeader() {
           >
             {NAV_LINKS.map((link) => {
               const active =
-                pathname === link.href || pathname.startsWith(`${link.href}/`);
+                link.href === "/"
+                  ? pathname === "/" || pathname.startsWith("/packages")
+                  : link.href === "/about"
+                  ? pathname.startsWith("/about") ||
+                    pathname.startsWith("/solutions")
+                  : pathname === link.href ||
+                    pathname.startsWith(`${link.href}/`);
               return (
                 <Link
                   key={link.href}
@@ -180,10 +185,10 @@ export function SiteHeader() {
         <div className="md:hidden fixed inset-x-0 top-[73px] bottom-0 z-50 bg-background/98 backdrop-blur-xl overflow-y-auto">
           <div className="container-page py-6 flex flex-col gap-3">
             {[
-              { label: "What we do", href: "/solutions" },
-              { label: "Packages", href: "/packages" },
-              { label: "Coverage", href: "/coverage" },
+              { label: "Packages", href: "/" },
               { label: "About", href: "/about" },
+              { label: "What we do", href: "/about#what-we-do" },
+              { label: "Coverage", href: "/coverage" },
               { label: "Our project work", href: "/projects" },
               { label: "Industries", href: "/industries" },
               { label: "Help centre", href: "/support" },

@@ -214,7 +214,7 @@ export function SiteFooter() {
                   </a>
                 </li>
                 <li>
-                  <Link href="/packages" className="hover:text-foreground transition-colors">
+                  <Link href="/" className="hover:text-foreground transition-colors">
                     Internet packages
                   </Link>
                 </li>

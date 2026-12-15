@@ -2,10 +2,11 @@ import React from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Home, MapPin, Phone } from "lucide-react";
 import { SITE } from "@/data/site";
+import { SOLUTIONS } from "@/data/solutions";
 import { ClientLogoWall } from "@/components/ClientLogoWall";
-import { PageHeroBanner } from "@/components/SubpagePrimitives";
+import { PageHeroBanner, SolutionIcon } from "@/components/SubpagePrimitives";
 
 export const metadata: Metadata = {
   title: "About",
@@ -14,6 +15,9 @@ export const metadata: Metadata = {
 };
 
 export default function AboutPage() {
+  const featuredSolutions = SOLUTIONS.filter((s) => s.featured);
+  const secondarySolutions = SOLUTIONS.filter((s) => !s.featured);
+
   return (
     <div className="flex flex-col">
       <PageHeroBanner
@@ -71,7 +75,99 @@ export default function AboutPage() {
 
       <div className="seam" />
 
-      <section className="py-20 bg-surface/40">
+      {/* What we do — Choose your connection */}
+      <section id="what-we-do" className="py-20 bg-surface/40">
+        <div className="container-page space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-4">
+            <div className="label text-primary">WHAT WE DO</div>
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground">
+              Choose your connection.
+            </h2>
+            <div className="h-0.5 w-10 bg-primary mx-auto rounded-full" />
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+              One office, a whole campus or a branch network — there is a
+              Globalpath service built for it, installed and supported by the
+              same team.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {featuredSolutions.map((sol) => (
+              <Link
+                key={sol.slug}
+                href={`/solutions/${sol.slug}`}
+                className="group rounded-3xl border border-hairline-strong bg-card/35 overflow-hidden flex flex-col hover:border-primary/60 transition-colors duration-200"
+              >
+                <div className="relative h-60 w-full overflow-hidden">
+                  {sol.homeImage && (
+                    <Image
+                      src={sol.homeImage}
+                      alt=""
+                      fill
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                    />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/30 to-transparent" />
+                  <span className="absolute bottom-3 left-6 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-elevated">
+                    <SolutionIcon name={sol.iconName} className="h-5 w-5" />
+                  </span>
+                </div>
+
+                <div className="p-6 pt-4 flex-1 flex flex-col">
+                  <h3 className="text-xl font-bold text-foreground">
+                    {sol.title}
+                  </h3>
+                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed flex-1">
+                    {sol.summary}
+                  </p>
+                  <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
+                    <span>Explore {sol.title.toLowerCase()}</span>
+                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </div>
+                </div>
+              </Link>
+            ))}
+          </div>
+
+          <div className="rounded-3xl border border-hairline-strong bg-card/25 p-5 sm:p-7">
+            <div className="text-center text-xs text-muted-foreground mb-5">
+              Also from Globalpath
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {secondarySolutions.map((sol) => (
+                <Link
+                  key={sol.slug}
+                  href={`/solutions/${sol.slug}`}
+                  className="group flex flex-col items-center gap-2.5 text-center p-3 rounded-2xl hover:bg-card/40 transition-colors"
+                >
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline-strong text-primary group-hover:border-primary transition-colors">
+                    <SolutionIcon name={sol.iconName} className="h-4 w-4" />
+                  </span>
+                  <span className="text-xs sm:text-sm font-medium text-foreground-muted group-hover:text-primary transition-colors">
+                    {sol.shortTitle}
+                  </span>
+                </Link>
+              ))}
+              <Link
+                href="/home-internet"
+                className="group flex flex-col items-center gap-2.5 text-center p-3 rounded-2xl hover:bg-card/40 transition-colors"
+              >
+                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline-strong text-primary group-hover:border-primary transition-colors">
+                  <Home className="h-4 w-4" />
+                </span>
+                <span className="text-xs sm:text-sm font-medium text-foreground-muted group-hover:text-primary transition-colors">
+                  Home internet
+                </span>
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="seam" />
+
+      <section className="py-20">
         <div className="container-page space-y-8">
           <div className="text-center label">
             TRUSTED BY ORGANISATIONS ACROSS UGANDA
@@ -82,7 +178,7 @@ export default function AboutPage() {
 
       <div className="seam" />
 
-      <section className="py-20">
+      <section className="py-20 bg-surface/40">
         <div className="container-page space-y-10">
           <div className="space-y-2">
             <div className="label text-primary">HOW WE WORK</div>
@@ -134,7 +230,7 @@ export default function AboutPage() {
       <div className="seam" />
 
       {/* Where we are */}
-      <section className="py-20 bg-surface/40">
+      <section className="py-20">
         <div className="container-page space-y-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>

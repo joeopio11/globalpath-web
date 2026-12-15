@@ -7,7 +7,6 @@ import {
   Globe,
   Headset,
   HelpCircle,
-  Home,
   Infinity as InfinityIcon,
   Mail,
   MapPin,
@@ -15,80 +14,35 @@ import {
   Phone,
 } from "lucide-react";
 import { SITE, getWhatsAppUrl } from "@/data/site";
-import { SOLUTIONS } from "@/data/solutions";
 import { CoverageCombobox } from "@/components/CoverageCombobox";
-import { PackagesGrid } from "@/components/PackagesGrid";
+import { PackagesExperience } from "@/components/PackagesExperience";
 import { ClientLogoWall } from "@/components/ClientLogoWall";
 import { FaqAccordion } from "@/components/FaqAccordion";
-import { SolutionIcon } from "@/components/SubpagePrimitives";
 
 export default function HomePage() {
-  const featuredSolutions = SOLUTIONS.filter((s) => s.featured);
-  const secondarySolutions = SOLUTIONS.filter((s) => !s.featured);
-
   return (
     <div className="flex flex-col">
-      {/* 1. HERO SECTION */}
-      <section className="relative min-h-[100svh] flex items-center overflow-hidden pt-28 pb-20">
-        <div className="absolute inset-0">
-          <Image
-            src="/media/hero.jpg"
-            alt=""
-            fill
-            priority
-            className="object-cover opacity-50"
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/80 to-background/40" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-background/70" />
-        </div>
+      {/* 1. INTERNET PACKAGES LANDING SHOWCASE */}
+      <PackagesExperience />
 
-        <div className="container-page relative z-10 py-12">
-          <div className="max-w-2xl space-y-6">
-            <div className="label">WORLD-CLASS BUSINESS INTERNET</div>
+      <div className="seam" />
 
-            <h2 className="font-display text-5xl sm:text-6xl lg:text-[5rem] font-bold tracking-tight leading-[0.98] text-foreground">
-              Global-standard internet.
-              <br />
+      {/* 2. VALUE PILLARS */}
+      <section className="py-16 sm:py-20">
+        <div className="container-page space-y-10">
+          <div className="text-center max-w-2xl mx-auto space-y-3">
+            <div className="label text-primary">WORLD-CLASS BUSINESS INTERNET</div>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-foreground">
+              Global-standard internet.{" "}
               <span className="text-primary">Built for Uganda.</span>
             </h2>
-
-            <p className="text-base sm:text-lg text-foreground-muted/85 leading-relaxed max-w-xl">
+            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
               Consistent, high-quality connectivity designed to international
               standards—backed by rapid local maintenance so Ugandan businesses
               can compete anywhere.
             </p>
-
-            <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm">
-              <span className="inline-flex items-center overflow-hidden rounded-full border border-hairline-strong bg-background/60">
-                <span className="bg-primary px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-primary-foreground">
-                  Free
-                </span>
-                <span className="px-3 py-1 font-medium text-foreground">
-                  site survey
-                </span>
-              </span>
-              <span className="text-foreground-muted">
-                Packages from{" "}
-                <strong className="text-primary font-semibold">
-                  UGX 180,000
-                </strong>{" "}
-                a month
-              </span>
-            </div>
-
-            <div className="pt-1">
-              <CoverageCombobox />
-            </div>
           </div>
-        </div>
-      </section>
 
-      <div className="seam" />
-
-      {/* 2. 4-COLUMN METRICS STRIP */}
-      <section className="py-16 sm:py-20">
-        <div className="container-page">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-y border-hairline divide-y sm:divide-y-0 sm:divide-x divide-hairline">
             {SITE.metrics.map((m) => (
               <div key={m.label} className="p-6 sm:p-8 space-y-4">
@@ -115,125 +69,10 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 3. WHAT WE DO — CHOOSE YOUR CONNECTION */}
-      <section className="py-20 sm:py-24 lg:py-28">
-        <div className="container-page space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-4">
-            <div className="label">WHAT WE DO</div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground">
-              Choose your connection.
-            </h2>
-            <div className="h-0.5 w-10 bg-primary mx-auto rounded-full" />
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              One office, a whole campus or a branch network — there is a
-              Globalpath service built for it, installed and supported by the
-              same team.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {featuredSolutions.map((sol) => (
-              <Link
-                key={sol.slug}
-                href={`/solutions/${sol.slug}`}
-                className="group rounded-3xl border border-hairline-strong bg-card/35 overflow-hidden flex flex-col hover:border-primary/60 transition-colors duration-200"
-              >
-                <div className="relative h-60 w-full overflow-hidden">
-                  {sol.homeImage && (
-                    <Image
-                      src={sol.homeImage}
-                      alt=""
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/30 to-transparent" />
-                  <span className="absolute bottom-3 left-6 inline-flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-elevated">
-                    <SolutionIcon name={sol.iconName} className="h-5 w-5" />
-                  </span>
-                </div>
-
-                <div className="p-6 pt-4 flex-1 flex flex-col">
-                  <h3 className="text-xl font-bold text-foreground">
-                    {sol.title}
-                  </h3>
-                  <p className="mt-2 text-sm text-muted-foreground leading-relaxed flex-1">
-                    {sol.summary}
-                  </p>
-                  <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-primary">
-                    <span>Explore {sol.title.toLowerCase()}</span>
-                    <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-
-          {/* Also from Globalpath */}
-          <div className="rounded-3xl border border-hairline-strong bg-card/25 p-5 sm:p-7">
-            <div className="text-center text-xs text-muted-foreground mb-5">
-              Also from Globalpath
-            </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {secondarySolutions.map((sol) => (
-                <Link
-                  key={sol.slug}
-                  href={`/solutions/${sol.slug}`}
-                  className="group flex flex-col items-center gap-2.5 text-center p-3 rounded-2xl hover:bg-card/40 transition-colors"
-                >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline-strong text-primary group-hover:border-primary transition-colors">
-                    <SolutionIcon name={sol.iconName} className="h-4 w-4" />
-                  </span>
-                  <span className="text-xs sm:text-sm font-medium text-foreground-muted group-hover:text-primary transition-colors">
-                    {sol.shortTitle}
-                  </span>
-                </Link>
-              ))}
-              <Link
-                href="/home-internet"
-                className="group flex flex-col items-center gap-2.5 text-center p-3 rounded-2xl hover:bg-card/40 transition-colors"
-              >
-                <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-hairline-strong text-primary group-hover:border-primary transition-colors">
-                  <Home className="h-4 w-4" />
-                </span>
-                <span className="text-xs sm:text-sm font-medium text-foreground-muted group-hover:text-primary transition-colors">
-                  Home internet
-                </span>
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <div className="seam" />
 
-      {/* 4. INTERNET PACKAGES */}
-      <section className="bg-surface/50 py-20 sm:py-24 lg:py-28">
-        <div className="container-page space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-4">
-            <div className="label">INTERNET PACKAGES</div>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-foreground">
-              Unlimited internet.
-              <br />
-              <span className="text-primary">One flat monthly price.</span>
-            </h2>
-            <div className="h-0.5 w-10 bg-primary mx-auto rounded-full" />
-            <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-              Seven packages, from Bronze to Platinum. Choose by how many people
-              share the connection, or ask for Custom Speed if you need
-              something else.
-            </p>
-          </div>
-
-          <PackagesGrid />
-        </div>
-      </section>
-
-      <div className="seam" />
-
-      {/* 5. TRUSTED ORGANISATIONS */}
-      <section className="py-16 sm:py-20">
+      {/* 3. TRUSTED ORGANISATIONS */}
+      <section className="py-16 sm:py-20 bg-surface/35">
         <div className="container-page space-y-8">
           <div className="text-center label">
             TRUSTED BY ORGANISATIONS ACROSS UGANDA
@@ -244,7 +83,7 @@ export default function HomePage() {
 
       <div className="seam" />
 
-      {/* 6. GETTING CONNECTED — 5-STEP TIMELINE */}
+      {/* 4. GETTING CONNECTED — 5-STEP TIMELINE */}
       <section className="py-20 sm:py-24 lg:py-28">
         <div className="container-page space-y-14">
           <div className="text-center max-w-2xl mx-auto space-y-4">
@@ -299,7 +138,7 @@ export default function HomePage() {
 
       <div className="seam" />
 
-      {/* 7. COVERAGE BANNER */}
+      {/* 5. COVERAGE BANNER */}
       <section className="relative overflow-hidden py-24 sm:py-32">
         <div className="absolute inset-0">
           <Image
@@ -348,7 +187,7 @@ export default function HomePage() {
 
       <div className="seam" />
 
-      {/* 8. TALK TO OUR TEAM */}
+      {/* 6. TALK TO OUR TEAM */}
       <section className="py-20 sm:py-24">
         <div className="container-page">
           <div className="rounded-3xl border border-hairline-strong bg-card/40 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
@@ -369,8 +208,8 @@ export default function HomePage() {
                   Let&apos;s get you connected.
                 </h2>
                 <p className="mt-2 text-sm sm:text-base text-muted-foreground max-w-xl">
-                  People in Lira and Gulu who know the network, reachable 24/7.
-                  Call, message or email — whichever suits you.
+                  People in Lira, Gulu, and Jinja who know the network,
+                  reachable 24/7. Call, message or email — whichever suits you.
                 </p>
               </div>
 
@@ -445,7 +284,7 @@ export default function HomePage() {
 
       <div className="seam" />
 
-      {/* 9. QUESTIONS */}
+      {/* 7. QUESTIONS */}
       <section className="py-20 sm:py-24">
         <div className="container-page">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
@@ -468,7 +307,7 @@ export default function HomePage() {
 
       <div className="seam" />
 
-      {/* 10. PRE-FOOTER COVERAGE CTA */}
+      {/* 8. PRE-FOOTER COVERAGE CTA */}
       <section className="py-20 sm:py-28">
         <div className="container-page text-center max-w-2xl mx-auto space-y-5">
           <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-foreground">
