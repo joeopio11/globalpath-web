@@ -34,6 +34,9 @@ export const metadata: Metadata = {
     icon: "/icon.png",
     apple: "/apple-icon.png",
   },
+  verification: {
+    google: "dBNELDMb6AM4pBKpEMw16RFpFeRq_fqnZ7agOaaAnSE",
+  },
 };
 
 export default function RootLayout({
