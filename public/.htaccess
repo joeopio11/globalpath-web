@@ -1,14 +1,33 @@
+Options -Indexes
 DirectoryIndex index.html index.php
 ErrorDocument 404 /404.html
+
+<FilesMatch "\.(?:zip|tar|gz|tgz|sql|bak|old|orig|log|ini|env|md)$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+</IfModule>
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Preserve Authorization header and leave existing apps and system dirs untouched
+  # Preserve Authorization header and leave existing billing/ticket/system dirs untouched
   RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
-  RewriteRule ^(globalpathbilling0|gpnticket|promo|\.well-known|cgi-bin)(/|$) - [L]
+  RewriteRule ^(globalpathbilling0|gpnticket|\.well-known|cgi-bin)(/|$) - [L]
 
-  # Enforce HTTPS on globalpath.net without affecting any sibling addon domains
+  # Enforce HTTPS on globalpath.net and www.globalpath.net without affecting sibling addon domains
   RewriteCond %{HTTP_HOST} ^(www\.)?globalpath\.net$ [NC]
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
