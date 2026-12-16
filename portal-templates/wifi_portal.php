@@ -1154,7 +1154,7 @@
         var d = phoneInput.value.replace(/\D/g, "");
         var prefix = d.startsWith("256") ? "0" + d.slice(3, 5) : d.startsWith("7") ? "0" + d.slice(0, 2) : d.slice(0, 3);
         carrierBadge.className = "carrier-badge";
-        if (prefix === "077" || prefix === "078" || prefix === "076") {
+        if (prefix === "077" || prefix === "078" || prefix === "076" || prefix === "079") {
           carrierBadge.classList.add("mtn");
           carrierBadge.textContent = "MTN MoMo";
         } else if (prefix === "070" || prefix === "075" || prefix === "074") {

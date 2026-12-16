@@ -1,15 +1,19 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  AlertCircle,
   ArrowRight,
   Check,
   CheckCircle2,
+  Copy,
   CreditCard,
   ExternalLink,
   HelpCircle,
+  Loader2,
   MessageSquare,
   Phone,
+  RefreshCw,
   ShieldCheck,
   Smartphone,
   Ticket,
@@ -23,11 +27,78 @@ import { getWhatsAppUrl, SITE } from "@/data/site";
 
 type BillingTab = "monthly" | "vouchers";
 type PaymentMethod = "momo" | "card";
+type OtpCodeType = "sms" | "whatsapp";
 
 interface CarrierInfo {
   label: string;
   badgeClass: string;
 }
+
+interface VoucherResult {
+  username: string;
+  password: string;
+}
+
+interface ApiTxResponse {
+  ok: boolean;
+  code?: string;
+  error?: string;
+  message?: string;
+  status?: "pending" | "otp_required" | "successful" | "failed";
+  transactionRef?: string;
+  pinId?: string | null;
+  codeType?: OtpCodeType;
+  tab?: BillingTab;
+  sku?: string;
+  packageLabel?: string;
+  amountUgx?: number;
+  carrier?: string;
+  msisdnDisplay?: string;
+  billingPhone?: string;
+  accountRef?: string;
+  voucher?: VoucherResult | null;
+  failureReason?: string | null;
+}
+
+type CheckoutFlow =
+  | { stage: "idle" }
+  | {
+      stage: "otp_required";
+      transactionRef: string;
+      pinId: string;
+      codeType: OtpCodeType;
+      carrier: string;
+      msisdnDisplay: string;
+      message: string;
+    }
+  | {
+      stage: "pending";
+      transactionRef: string;
+      carrier: string;
+      msisdnDisplay: string;
+      amountUgx: number;
+    }
+  | {
+      stage: "successful";
+      transactionRef: string;
+      tab: BillingTab;
+      packageLabel: string;
+      amountUgx: number;
+      carrier: string;
+      billingPhone: string;
+      voucher: VoucherResult | null;
+      note: string | null;
+    }
+  | {
+      stage: "fallback";
+      refCode: string;
+      notice: string;
+    }
+  | {
+      stage: "failed";
+      transactionRef?: string;
+      reason: string;
+    };
 
 const TIER_DOT_CLASSES: Record<string, string> = {
   bronze: "bg-gradient-to-br from-[#e2a77b] to-[#9b5e34]",
@@ -35,6 +106,15 @@ const TIER_DOT_CLASSES: Record<string, string> = {
   gold: "bg-gradient-to-br from-[#f8d774] to-[#c79124]",
   platinum: "bg-gradient-to-br from-[#b4f7fc] to-[#3bebf4]",
 };
+
+const VOUCHER_SKU_MAP: Record<string, string> = {
+  "12-hours": "12",
+  "24-hours": "24",
+  "30-days": "30",
+};
+
+const API_BASE = "/globalpathbilling0/api";
+const MAX_AUTO_POLLS = 30;
 
 function normalizeUgandaPhone(raw: string): string | null {
   const digits = raw.replace(/\D/g, "");
@@ -55,7 +135,7 @@ function detectCarrier(raw: string): CarrierInfo | null {
     localPrefix = `0${digits.slice(0, 2)}`;
   }
 
-  if (["077", "078", "076"].includes(localPrefix)) {
+  if (["077", "078", "076", "079"].includes(localPrefix)) {
     return {
       label: "MTN MoMo",
       badgeClass:
@@ -76,6 +156,25 @@ function formatUgandaDisplay(normalized: string): string {
   return `+256 ${normalized.slice(3, 6)} ${normalized.slice(6, 9)} ${normalized.slice(9)}`;
 }
 
+async function postApiJson(path: string, body: Record<string, unknown>): Promise<{ httpStatus: number; data: ApiTxResponse }> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify(body),
+  });
+  let parsed: ApiTxResponse;
+  try {
+    parsed = (await res.json()) as ApiTxResponse;
+  } catch {
+    parsed = {
+      ok: false,
+      code: res.status === 404 ? "NOT_DEPLOYED" : "BAD_RESPONSE",
+      error: "Live payment gateway did not return JSON.",
+    };
+  }
+  return { httpStatus: res.status, data: parsed };
+}
+
 export function PortalPaymentClient() {
   const monthlyPlans = useMemo(() => getBusinessPackages(false), []);
   const [activeTab, setActiveTab] = useState<BillingTab>("monthly");
@@ -83,9 +182,15 @@ export function PortalPaymentClient() {
   const [selectedVoucherSlug, setSelectedVoucherSlug] = useState("24-hours");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("momo");
   const [phoneInput, setPhoneInput] = useState("");
+  const [emailInput, setEmailInput] = useState("");
   const [accountRef, setAccountRef] = useState("");
   const [phoneError, setPhoneError] = useState<string | null>(null);
-  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [otpPin, setOtpPin] = useState("");
+  const [otpError, setOtpError] = useState<string | null>(null);
+  const [isBusy, setIsBusy] = useState(false);
+  const [pollCount, setPollCount] = useState(0);
+  const [copiedField, setCopiedField] = useState<string | null>(null);
+  const [flow, setFlow] = useState<CheckoutFlow>({ stage: "idle" });
 
   const selectedMonthly =
     monthlyPlans.find((p) => p.slug === selectedMonthlySlug) ?? monthlyPlans[1];
@@ -103,22 +208,128 @@ export function PortalPaymentClient() {
     activeTab === "monthly"
       ? `UP TO ${selectedMonthly.speedLabel} ${selectedMonthly.unitLabel} · Unlimited monthly data`
       : `${selectedVoucher.validityLabel} · ${selectedVoucher.speedLabel} speed · ${selectedVoucher.deviceLimit} · Unlimited`;
+  const activeSku =
+    activeTab === "monthly"
+      ? selectedMonthly.slug
+      : VOUCHER_SKU_MAP[selectedVoucher.slug] ?? "24";
 
   const carrier = detectCarrier(phoneInput);
   const normalizedPhone = normalizeUgandaPhone(phoneInput);
 
-  function handleTabChange(next: BillingTab) {
-    setActiveTab(next);
-    setSubmittedRef(null);
-    setPhoneError(null);
+  function resetCheckout() {
+    setFlow({ stage: "idle" });
+    setOtpPin("");
+    setOtpError(null);
+    setPollCount(0);
   }
 
-  function handleSubmit(e: React.FormEvent) {
+  function handleTabChange(next: BillingTab) {
+    setActiveTab(next);
+    setPhoneError(null);
+    resetCheckout();
+  }
+
+  const applyTxStatus = useCallback(
+    (data: ApiTxResponse) => {
+      if (data.status === "successful" && data.transactionRef) {
+        setFlow({
+          stage: "successful",
+          transactionRef: data.transactionRef,
+          tab: data.tab ?? activeTab,
+          packageLabel: data.packageLabel ?? activeName,
+          amountUgx: data.amountUgx ?? 0,
+          carrier: data.carrier ?? carrier?.label ?? "Mobile Money",
+          billingPhone: data.billingPhone ?? "",
+          voucher: data.voucher ?? null,
+          note: data.failureReason ?? null,
+        });
+        return;
+      }
+
+      if (data.status === "otp_required" && data.transactionRef && data.pinId) {
+        setFlow({
+          stage: "otp_required",
+          transactionRef: data.transactionRef,
+          pinId: data.pinId,
+          codeType: data.codeType ?? "sms",
+          carrier: data.carrier ?? carrier?.label ?? "Mobile Money",
+          msisdnDisplay:
+            data.msisdnDisplay ??
+            (normalizedPhone ? formatUgandaDisplay(normalizedPhone) : phoneInput),
+          message:
+            data.message ??
+            "Enter the verification code sent to your mobile number to continue.",
+        });
+        return;
+      }
+
+      if (data.status === "pending" && data.transactionRef) {
+        setFlow({
+          stage: "pending",
+          transactionRef: data.transactionRef,
+          carrier: data.carrier ?? carrier?.label ?? "Mobile Money",
+          msisdnDisplay:
+            data.msisdnDisplay ??
+            (normalizedPhone ? formatUgandaDisplay(normalizedPhone) : phoneInput),
+          amountUgx: data.amountUgx ?? 0,
+        });
+        return;
+      }
+
+      if (data.status === "failed") {
+        setFlow({
+          stage: "failed",
+          transactionRef: data.transactionRef,
+          reason:
+            data.failureReason ??
+            data.error ??
+            "Mobile Money prompt was declined or expired. Please try again.",
+        });
+      }
+    },
+    [activeName, activeTab, carrier?.label, normalizedPhone, phoneInput]
+  );
+
+  const checkStatusOnce = useCallback(
+    async (transactionRef: string) => {
+      try {
+        const res = await fetch(
+          `${API_BASE}/status.php?ref=${encodeURIComponent(transactionRef)}`,
+          { headers: { Accept: "application/json" }, cache: "no-store" }
+        );
+        if (!res.ok) return;
+        const data = (await res.json()) as ApiTxResponse;
+        if (data.ok && data.status && data.status !== "pending") {
+          applyTxStatus(data);
+        }
+      } catch {
+        // Ignore transient poll network errors; customer can retry or poll again
+      }
+    },
+    [applyTxStatus]
+  );
+
+  useEffect(() => {
+    if (flow.stage !== "pending" || pollCount >= MAX_AUTO_POLLS) return;
+    const timer = window.setTimeout(() => {
+      setPollCount((c) => c + 1);
+      void checkStatusOnce(flow.transactionRef);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, [checkStatusOnce, flow, pollCount]);
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    const fallbackCode = `GP-${activeSku.toUpperCase()}-${
+      normalizedPhone ? normalizedPhone.slice(-4) : "CARD"
+    }`;
+
     if (paymentMethod === "card") {
-      setSubmittedRef(
-        `GP-${activeTab === "monthly" ? selectedMonthly.slug.toUpperCase() : selectedVoucher.slug.toUpperCase()}-CARD`
-      );
+      setFlow({
+        stage: "fallback",
+        refCode: fallbackCode,
+        notice: `Card and bank EFT payments for ${activeName} (${activePriceLabel}) are completed through our subscriber invoice portal or local billing desk.`,
+      });
       return;
     }
 
@@ -131,11 +342,129 @@ export function PortalPaymentClient() {
     }
 
     setPhoneError(null);
-    const code =
-      activeTab === "monthly"
-        ? selectedMonthly.slug.toUpperCase()
-        : selectedVoucher.slug.toUpperCase();
-    setSubmittedRef(`GP-${code}-${valid.slice(-4)}`);
+    setOtpError(null);
+    setIsBusy(true);
+    setPollCount(0);
+
+    try {
+      const { httpStatus, data } = await postApiJson("/initiate.php", {
+        sku: activeSku,
+        phone: valid,
+        email: emailInput.trim(),
+        accountRef: accountRef.trim(),
+        customerName: accountRef.trim(),
+      });
+
+      if (
+        httpStatus === 503 ||
+        httpStatus === 404 ||
+        data.code === "NOT_CONFIGURED" ||
+        data.code === "NOT_DEPLOYED" ||
+        data.code === "BAD_RESPONSE"
+      ) {
+        setFlow({
+          stage: "fallback",
+          refCode: `GP-${activeSku.toUpperCase()}-${valid.slice(-4)}`,
+          notice: `Automated Eversend prompt for ${
+            carrier?.label ?? "Mobile Money"
+          } (${formatUgandaDisplay(
+            valid
+          )}) is awaiting server key activation. Complete instantly via our live portal or WhatsApp billing below.`,
+        });
+        return;
+      }
+
+      if (!data.ok) {
+        setFlow({
+          stage: "failed",
+          reason:
+            data.error ?? "Could not start Mobile Money payment. Please try again.",
+        });
+        return;
+      }
+
+      applyTxStatus(data);
+    } catch {
+      setFlow({
+        stage: "fallback",
+        refCode: `GP-${activeSku.toUpperCase()}-${valid.slice(-4)}`,
+        notice:
+          "Could not reach the instant Mobile Money gateway. Use our live billing portal or WhatsApp desk below to complete payment immediately.",
+      });
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function handleOtpVerify(e: React.FormEvent) {
+    e.preventDefault();
+    if (flow.stage !== "otp_required") return;
+    const cleanPin = otpPin.replace(/\s+/g, "");
+    if (cleanPin.length < 4) {
+      setOtpError("Enter the verification code sent to your phone.");
+      return;
+    }
+
+    setOtpError(null);
+    setIsBusy(true);
+    setPollCount(0);
+    try {
+      const { data } = await postApiJson("/otp.php", {
+        action: "verify",
+        transactionRef: flow.transactionRef,
+        pinId: flow.pinId,
+        pin: cleanPin,
+      });
+
+      if (!data.ok) {
+        if (data.code === "INVALID_OTP") {
+          setOtpError(data.error ?? "Invalid verification code.");
+        } else {
+          setFlow({
+            stage: "failed",
+            transactionRef: flow.transactionRef,
+            reason: data.error ?? "Verification failed. Please start again.",
+          });
+        }
+        return;
+      }
+
+      applyTxStatus(data);
+    } catch {
+      setOtpError("Network error verifying code. Please retry.");
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  async function handleOtpResend(codeType: OtpCodeType) {
+    if (flow.stage !== "otp_required" || isBusy) return;
+    setOtpError(null);
+    setIsBusy(true);
+    try {
+      const { data } = await postApiJson("/otp.php", {
+        action: "resend",
+        transactionRef: flow.transactionRef,
+        codeType,
+      });
+      if (!data.ok) {
+        setOtpError(data.error ?? "Could not resend OTP right now.");
+        return;
+      }
+      applyTxStatus(data);
+    } catch {
+      setOtpError("Network error requesting a new code.");
+    } finally {
+      setIsBusy(false);
+    }
+  }
+
+  function copyValue(key: string, value: string) {
+    if (!navigator.clipboard) return;
+    void navigator.clipboard.writeText(value).then(() => {
+      setCopiedField(key);
+      window.setTimeout(() => setCopiedField(null), 1800);
+    });
   }
 
   const liveBillingHref =
@@ -143,6 +472,7 @@ export function PortalPaymentClient() {
       ? "https://globalpath.net/globalpathbilling0/wifi_portal.php"
       : SITE.portalUrl;
 
+  const fallbackRef = flow.stage === "fallback" ? flow.refCode : "";
   const whatsappSummary = `Hello Globalpath Billing — I want to pay ${activePriceLabel} for ${activeName}${
     accountRef.trim() ? ` (Account: ${accountRef.trim()})` : ""
   }${
@@ -151,7 +481,7 @@ export function PortalPaymentClient() {
           normalizedPhone
         )})`
       : ""
-  }${submittedRef ? `. Ref: ${submittedRef}` : ""}.`;
+  }${fallbackRef ? `. Ref: ${fallbackRef}` : ""}.`;
 
   return (
     <div className="space-y-8">
@@ -229,7 +559,7 @@ export function PortalPaymentClient() {
             <p className="text-sm text-muted-foreground">
               {activeTab === "monthly"
                 ? "Unlimited monthly data at flat UGX rates—matched to our published BRONZE through PLATINUM packages."
-                : "Fast, unthrottled hotspot access—receive your voucher code by SMS and connect on the spot."}
+                : "Fast, unthrottled hotspot access—pay with MTN MoMo or Airtel Money and receive your voucher code on the spot."}
             </p>
           </div>
 
@@ -246,7 +576,9 @@ export function PortalPaymentClient() {
                     aria-pressed={isSelected}
                     onClick={() => {
                       setSelectedMonthlySlug(plan.slug);
-                      setSubmittedRef(null);
+                      if (flow.stage !== "pending" && flow.stage !== "otp_required") {
+                        resetCheckout();
+                      }
                     }}
                     className={`relative text-left rounded-2xl border p-5 transition-all cursor-pointer flex flex-col gap-3 ${
                       isSelected
@@ -322,7 +654,9 @@ export function PortalPaymentClient() {
                     aria-pressed={isSelected}
                     onClick={() => {
                       setSelectedVoucherSlug(voucher.slug);
-                      setSubmittedRef(null);
+                      if (flow.stage !== "pending" && flow.stage !== "otp_required") {
+                        resetCheckout();
+                      }
                     }}
                     className={`relative text-left rounded-2xl border p-5 transition-all cursor-pointer flex flex-col gap-3 ${
                       isSelected
@@ -413,7 +747,7 @@ export function PortalPaymentClient() {
           </div>
         </div>
 
-        {/* Right: Single Unified Payment Checkout */}
+        {/* Right: Unified Eversend Mobile Money / Card Checkout */}
         <div className="lg:col-span-5 rounded-3xl border border-hairline-strong bg-card/55 p-6 sm:p-7 space-y-5 shadow-elevated">
           <div className="space-y-1">
             <div className="label text-primary">STEP 2 · COMPLETE PAYMENT</div>
@@ -440,44 +774,274 @@ export function PortalPaymentClient() {
             </div>
           </div>
 
-          {submittedRef ? (
+          {flow.stage === "successful" ? (
+            <div className="rounded-2xl border border-primary/50 bg-primary/10 p-5 space-y-4">
+              <div className="flex items-start gap-3">
+                <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <div className="text-sm font-bold text-foreground">
+                    Payment confirmed!
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Paid {activePriceLabel} via {flow.carrier} · Ref{" "}
+                    <span className="font-mono text-foreground">
+                      {flow.transactionRef}
+                    </span>
+                  </p>
+                </div>
+              </div>
+
+              {flow.voucher ? (
+                <div className="rounded-xl border border-hairline-bright bg-background/70 p-4 space-y-3">
+                  <div className="text-xs font-semibold text-primary uppercase tracking-wider">
+                    Your Hotspot Access Credentials
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <div className="text-[11px] text-muted-foreground">
+                        Voucher Code / Username
+                      </div>
+                      <div className="font-mono text-lg font-bold text-foreground">
+                        {flow.voucher.username}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => copyValue("user", flow.voucher!.username)}
+                      className="inline-flex items-center gap-1 rounded-lg border border-hairline-bright px-2.5 py-1.5 text-xs font-medium text-foreground hover:border-primary hover:text-primary cursor-pointer"
+                    >
+                      <Copy className="h-3.5 w-3.5" />
+                      <span>{copiedField === "user" ? "Copied" : "Copy"}</span>
+                    </button>
+                  </div>
+
+                  {flow.voucher.password &&
+                    flow.voucher.password !== flow.voucher.username && (
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-hairline">
+                        <div>
+                          <div className="text-[11px] text-muted-foreground">
+                            Password
+                          </div>
+                          <div className="font-mono text-sm font-bold text-foreground">
+                            {flow.voucher.password}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => copyValue("pass", flow.voucher!.password)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-hairline-bright px-2.5 py-1.5 text-xs font-medium text-foreground hover:border-primary hover:text-primary cursor-pointer"
+                        >
+                          <Copy className="h-3.5 w-3.5" />
+                          <span>{copiedField === "pass" ? "Copied" : "Copy"}</span>
+                        </button>
+                      </div>
+                    )}
+                </div>
+              ) : flow.note ? (
+                <p className="text-xs text-muted-foreground">{flow.note}</p>
+              ) : (
+                <p className="text-xs text-foreground-muted leading-relaxed">
+                  Your monthly subscription payment for{" "}
+                  <strong className="text-foreground">{flow.packageLabel}</strong>{" "}
+                  has been logged in Globalpath billing. Keep reference{" "}
+                  <span className="font-mono text-foreground">
+                    {flow.transactionRef}
+                  </span>
+                  .
+                </p>
+              )}
+
+              <div className="space-y-2">
+                {flow.tab === "vouchers" && (
+                  <a
+                    href="https://globalpath.net/globalpathbilling0/connect.php"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/85 transition-colors"
+                  >
+                    <Wifi className="h-4 w-4" />
+                    <span>Login to Wi-Fi Now</span>
+                  </a>
+                )}
+                <button
+                  type="button"
+                  onClick={resetCheckout}
+                  className="w-full text-center text-xs text-muted-foreground hover:text-foreground pt-1 cursor-pointer"
+                >
+                  Make another payment
+                </button>
+              </div>
+            </div>
+          ) : flow.stage === "otp_required" ? (
+            <form
+              onSubmit={handleOtpVerify}
+              className="rounded-2xl border border-primary/45 bg-primary/10 p-5 space-y-4"
+            >
+              <div className="space-y-1">
+                <div className="text-sm font-bold text-foreground">
+                  Verify your {flow.carrier} number
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {flow.message} ({flow.msisdnDisplay})
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="eversend-otp"
+                  className="text-xs font-medium text-foreground"
+                >
+                  One-time verification code ({flow.codeType.toUpperCase()})
+                </label>
+                <input
+                  id="eversend-otp"
+                  type="text"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  value={otpPin}
+                  onChange={(e) => {
+                    setOtpPin(e.target.value);
+                    if (otpError) setOtpError(null);
+                  }}
+                  placeholder="Enter code (e.g. 123456)"
+                  className="w-full rounded-xl border border-hairline-bright bg-background/70 px-4 py-3 text-sm font-mono tracking-widest text-foreground placeholder:text-muted-foreground-dim focus:border-primary focus:outline-none"
+                />
+                {otpError && <p className="text-xs text-danger">{otpError}</p>}
+              </div>
+
+              <button
+                type="submit"
+                disabled={isBusy}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:opacity-60 transition-colors cursor-pointer"
+              >
+                {isBusy ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Sending Mobile Money prompt…</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Verify &amp; Trigger PIN Prompt</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </button>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-1 border-t border-hairline">
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => void handleOtpResend("sms")}
+                  className="text-primary hover:underline cursor-pointer disabled:opacity-50"
+                >
+                  Resend SMS code
+                </button>
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => void handleOtpResend("whatsapp")}
+                  className="text-primary hover:underline cursor-pointer disabled:opacity-50"
+                >
+                  Send via WhatsApp
+                </button>
+                <button
+                  type="button"
+                  onClick={resetCheckout}
+                  className="text-muted-foreground hover:text-foreground cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : flow.stage === "pending" ? (
+            <div className="rounded-2xl border border-primary/45 bg-primary/10 p-5 space-y-4">
+              <div className="flex items-start gap-3">
+                <Loader2 className="h-5 w-5 text-primary shrink-0 mt-0.5 animate-spin" />
+                <div className="space-y-1">
+                  <div className="text-sm font-bold text-foreground">
+                    Approve the PIN prompt on your phone
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    Check{" "}
+                    <strong className="text-foreground">
+                      {flow.msisdnDisplay}
+                    </strong>{" "}
+                    ({flow.carrier}) and enter your Mobile Money PIN to confirm{" "}
+                    <strong className="text-foreground">{activePriceLabel}</strong>.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-hairline bg-background/55 px-3.5 py-2.5 flex items-center justify-between text-xs">
+                <span className="text-muted-foreground">Reference</span>
+                <span className="font-mono text-foreground">
+                  {flow.transactionRef}
+                </span>
+              </div>
+
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => void checkStatusOnce(flow.transactionRef)}
+                  className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-hairline-bright px-5 py-2.5 text-xs font-semibold text-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer"
+                >
+                  <RefreshCw className="h-3.5 w-3.5" />
+                  <span>
+                    {pollCount >= MAX_AUTO_POLLS
+                      ? "Check payment status now"
+                      : "Waiting for confirmation… (Check now)"}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={resetCheckout}
+                  className="w-full text-center text-xs text-muted-foreground hover:text-foreground pt-1 cursor-pointer"
+                >
+                  Change number or package
+                </button>
+              </div>
+            </div>
+          ) : flow.stage === "failed" ? (
+            <div className="rounded-2xl border border-danger/45 bg-danger/10 p-5 space-y-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="h-5 w-5 text-danger shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <div className="text-sm font-bold text-foreground">
+                    Payment could not complete
+                  </div>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    {flow.reason}
+                  </p>
+                  {flow.transactionRef && (
+                    <p className="text-[11px] font-mono text-muted-foreground">
+                      Ref: {flow.transactionRef}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={resetCheckout}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/85 transition-colors cursor-pointer"
+              >
+                <span>Try again</span>
+              </button>
+            </div>
+          ) : flow.stage === "fallback" ? (
             <div className="rounded-2xl border border-primary/45 bg-primary/10 p-5 space-y-4">
               <div className="flex items-start gap-3">
                 <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                 <div className="space-y-1">
                   <div className="text-sm font-bold text-foreground">
-                    Payment details ready ({submittedRef})
+                    Payment details ready ({flow.refCode})
                   </div>
                   <p className="text-xs text-muted-foreground leading-relaxed">
-                    {paymentMethod === "momo" && normalizedPhone
-                      ? `Prepared for ${carrier?.label ?? "Mobile Money"} prompt on ${formatUgandaDisplay(
-                          normalizedPhone
-                        )} for ${activeName} (${activePriceLabel}).`
-                      : `Prepared for card or bank checkout for ${activeName} (${activePriceLabel}).`}
+                    {flow.notice}
                   </p>
                 </div>
               </div>
-
-              <ol className="space-y-2 text-xs text-foreground-muted border-y border-hairline py-3">
-                <li>
-                  <strong className="text-foreground">1.</strong>{" "}
-                  {paymentMethod === "momo"
-                    ? "Open our live billing portal below or confirm with WhatsApp billing to trigger your PIN prompt."
-                    : "Sign in on the live subscription portal below to pay by Visa / Mastercard or request bank details."}
-                </li>
-                <li>
-                  <strong className="text-foreground">2.</strong>{" "}
-                  {activeTab === "vouchers"
-                    ? "Approve the transaction with your Mobile Money PIN to unlock your instant Wi-Fi voucher."
-                    : "Approve the prompt or EFT transfer and keep your SMS transaction reference."}
-                </li>
-                <li>
-                  <strong className="text-foreground">3.</strong>{" "}
-                  {activeTab === "vouchers"
-                    ? "Log in on the hotspot or recover lost codes any time via My Voucher."
-                    : "Your link renews automatically; finance receipts are emailed immediately."}
-                </li>
-              </ol>
 
               <div className="space-y-2.5">
                 <a
@@ -506,7 +1070,7 @@ export function PortalPaymentClient() {
 
                 <button
                   type="button"
-                  onClick={() => setSubmittedRef(null)}
+                  onClick={resetCheckout}
                   className="w-full text-center text-xs text-muted-foreground hover:text-foreground pt-1 cursor-pointer"
                 >
                   Edit package or phone number
@@ -560,48 +1124,71 @@ export function PortalPaymentClient() {
               </div>
 
               {paymentMethod === "momo" && (
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <label
-                      htmlFor="billing-phone"
-                      className="text-xs font-medium text-foreground"
-                    >
-                      Mobile Money number*
-                    </label>
-                    {carrier ? (
-                      <span
-                        className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${carrier.badgeClass}`}
+                <>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor="billing-phone"
+                        className="text-xs font-medium text-foreground"
                       >
-                        {carrier.label}
-                      </span>
-                    ) : (
-                      <span className="text-[11px] text-muted-foreground">
-                        MTN (077/078/076) · Airtel (070/075)
-                      </span>
+                        Mobile Money number*
+                      </label>
+                      {carrier ? (
+                        <span
+                          className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[10px] font-semibold ${carrier.badgeClass}`}
+                        >
+                          {carrier.label}
+                        </span>
+                      ) : (
+                        <span className="text-[11px] text-muted-foreground">
+                          MTN (077/078/076/079) · Airtel (070/075)
+                        </span>
+                      )}
+                    </div>
+                    <input
+                      id="billing-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel"
+                      value={phoneInput}
+                      onChange={(e) => {
+                        setPhoneInput(e.target.value);
+                        if (phoneError) setPhoneError(null);
+                      }}
+                      placeholder="e.g. 0772 123 456"
+                      className="w-full rounded-xl border border-hairline-bright bg-background/65 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground-dim focus:border-primary focus:outline-none"
+                    />
+                    {normalizedPhone && (
+                      <p className="text-[11px] text-primary">
+                        PIN prompt target: {formatUgandaDisplay(normalizedPhone)}
+                      </p>
+                    )}
+                    {phoneError && (
+                      <p className="text-xs text-danger">{phoneError}</p>
                     )}
                   </div>
-                  <input
-                    id="billing-phone"
-                    type="tel"
-                    inputMode="numeric"
-                    autoComplete="tel"
-                    value={phoneInput}
-                    onChange={(e) => {
-                      setPhoneInput(e.target.value);
-                      if (phoneError) setPhoneError(null);
-                    }}
-                    placeholder="e.g. 0772 123 456"
-                    className="w-full rounded-xl border border-hairline-bright bg-background/65 px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground-dim focus:border-primary focus:outline-none"
-                  />
-                  {normalizedPhone && (
-                    <p className="text-[11px] text-primary">
-                      PIN prompt target: {formatUgandaDisplay(normalizedPhone)}
-                    </p>
-                  )}
-                  {phoneError && (
-                    <p className="text-xs text-danger">{phoneError}</p>
-                  )}
-                </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="billing-email"
+                      className="text-xs font-medium text-foreground"
+                    >
+                      Receipt email{" "}
+                      <span className="text-muted-foreground font-normal">
+                        (optional)
+                      </span>
+                    </label>
+                    <input
+                      id="billing-email"
+                      type="email"
+                      autoComplete="email"
+                      value={emailInput}
+                      onChange={(e) => setEmailInput(e.target.value)}
+                      placeholder="accounts@yourcompany.co.ug"
+                      className="w-full rounded-xl border border-hairline-bright bg-background/65 px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground-dim focus:border-primary focus:outline-none"
+                    />
+                  </div>
+                </>
               )}
 
               {activeTab === "monthly" && (
@@ -628,25 +1215,35 @@ export function PortalPaymentClient() {
 
               <button
                 type="submit"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary/85 transition-colors cursor-pointer"
+                disabled={isBusy}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-primary px-6 py-3.5 text-sm font-semibold text-primary-foreground hover:bg-primary/85 disabled:opacity-60 transition-colors cursor-pointer"
               >
-                <span>
-                  {paymentMethod === "momo"
-                    ? `Initiate Payment · ${activePriceLabel}`
-                    : `Continue Card / Bank · ${activePriceLabel}`}
-                </span>
-                <ArrowRight className="h-4 w-4" />
+                {isBusy ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Sending payment prompt…</span>
+                  </>
+                ) : (
+                  <>
+                    <span>
+                      {paymentMethod === "momo"
+                        ? `Pay via Eversend · ${activePriceLabel}`
+                        : `Continue Card / Bank · ${activePriceLabel}`}
+                    </span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
 
               <p className="text-[11px] text-center text-muted-foreground leading-relaxed">
-                Need help right away? Call{" "}
+                Processed via Eversend Uganda Mobile Money · Need help? Call{" "}
                 <a
                   href={SITE.offices.lira.telHref}
                   className="text-primary hover:underline font-mono"
                 >
                   {SITE.offices.lira.phone}
                 </a>{" "}
-                or chat on{" "}
+                or{" "}
                 <a
                   href={getWhatsAppUrl(whatsappSummary)}
                   target="_blank"
@@ -679,10 +1276,10 @@ export function PortalPaymentClient() {
           <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
           <div className="space-y-1 text-xs">
             <div className="font-semibold text-foreground">
-              2. Approve Mobile Money PIN
+              2. Verify &amp; approve MoMo PIN
             </div>
             <p className="text-muted-foreground leading-relaxed">
-              Confirm the instant USSD prompt on your handset—vouchers and receipts issue right away.
+              Complete OTP verification if prompted, then confirm the Mobile Money push on your phone—vouchers and receipts appear live.
             </p>
           </div>
         </div>
